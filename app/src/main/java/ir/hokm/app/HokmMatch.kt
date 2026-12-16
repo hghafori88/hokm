@@ -13,7 +13,9 @@ class HokmMatch {
   repeat(5){for(s in 0..3) hands[s].add(deck[nextCard++])}; trump=null; tricks[0]=0; tricks[1]=0; phase="SELECT_TRUMP"; currentSeat=hakimSeat }
  fun chooseTrump(seat:Int,suit:Suit):Boolean { if(phase!="SELECT_TRUMP"||seat!=hakimSeat)return false; trump=suit
   repeat(8){for(s in 0..3)hands[s].add(deck[nextCard++])}; phase="PLAYING"; currentSeat=hakimSeat; return true }
- fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat)return false\n  if(trickComplete){table.clear();trickComplete=false}\n  if(table.any{it.first==seat})return false
+ fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat)return false
+  if(trickComplete){table.clear();trickComplete=false}
+  if(table.any{it.first==seat})return false
   val hand=hands[seat]; if(card !in hand)return false; val lead=table.firstOrNull()?.second?.suit
   if(lead!=null&&card.suit!=lead&&hand.any{it.suit==lead})return false
   hand.remove(card); table.add(seat to card)
