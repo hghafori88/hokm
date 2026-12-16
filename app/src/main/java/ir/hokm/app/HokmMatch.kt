@@ -18,6 +18,9 @@ class HokmMatch {
  private var handNumber=1
  init { dealFirstFive() }
 
+ fun handSize(seat:Int)=hands[seat].size
+ fun phaseName()=phase
+
  /** Only the hakim receives the first five cards of a new hand. */
  private fun dealFirstFive(){
   deck=Deck.standard52().shuffled()
