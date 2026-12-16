@@ -11,7 +11,7 @@
  <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
  <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE"/>
  <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" android:usesPermissionFlags="neverForLocation"/>
- <application android:allowBackup="false" android:label="حکم" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+ <application android:allowBackup="false" android:label="حکم" android:icon="@drawable/hokm_logo" android:roundIcon="@drawable/hokm_logo" android:supportsRtl="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
   <activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity>
  </application>
 </manifest>
