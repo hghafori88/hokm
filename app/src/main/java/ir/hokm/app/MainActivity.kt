@@ -167,10 +167,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
   Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween){
    Column {
     Text("حُکم",fontSize=25.sp,fontWeight=FontWeight.Black,color=Gold)
-    Text("دست \${state.optInt("handNumber")}",fontSize=11.sp,color=Muted)
+    Text("دست ${state.optInt("handNumber")}",fontSize=11.sp,color=Muted)
    }
    Column(horizontalAlignment=Alignment.CenterHorizontally){
-    Text("\${state.optInt("score0")}  :  \${state.optInt("score1")}",fontSize=24.sp,fontWeight=FontWeight.Bold,color=Gold)
+    Text("${state.optInt("score0")}  :  ${state.optInt("score1")}",fontSize=24.sp,fontWeight=FontWeight.Bold,color=Gold)
     Text("امتیاز تیم ۱  •  تیم ۲",fontSize=10.sp,color=Muted)
    }
    TextButton(onClick=onExit){Text("خروج",color=Muted)}
@@ -189,8 +189,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
   }else{
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
-    Text("حکم: \${HokmMatch.suitFa(state.optString("trump"))}",color=Gold,fontWeight=FontWeight.Bold,fontSize=16.sp)
-    Text("دورهای \${state.optInt("tricks0")} : \${state.optInt("tricks1")}",color=Muted,fontSize=12.sp)
+    Text("حکم: ${HokmMatch.suitFa(state.optString("trump"))}",color=Gold,fontWeight=FontWeight.Bold,fontSize=16.sp)
+    Text("دورهای ${state.optInt("tricks0")} : ${state.optInt("tricks1")}",color=Muted,fontSize=12.sp)
    }
   }
   Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){
@@ -213,13 +213,13 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     ir.hokm.engine.Suit.values().forEach{suit->
      val label=HokmMatch.suitFa(suit.name)
      Button(onClick={onTrump(suit)},modifier=Modifier.weight(1f).height(48.dp),shape=RoundedCornerShape(12.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF1A6A51),contentColor=Cream)){
-      Text("\${suitSymbol(suit.name)}  $label",fontWeight=FontWeight.Bold,fontSize=14.sp)
+      Text("${suitSymbol(suit.name)}  $label",fontWeight=FontWeight.Bold,fontSize=14.sp)
      }
     }
    }
   }else if(phase=="PLAYING"||phase=="FINISHED"){
    if(phase=="PLAYING"){
-    Text(if(current==mySeat)"نوبت شماست؛ یک کارت مجاز را لمس کنید" else "نوبت بازیکن \${current+1}",color=if(current==mySeat)Gold else Muted,fontSize=12.sp,fontWeight=FontWeight.Bold)
+    Text(if(current==mySeat)"نوبت شماست؛ یک کارت مجاز را لمس کنید" else "نوبت بازیکن ${current+1}",color=if(current==mySeat)Gold else Muted,fontSize=12.sp,fontWeight=FontWeight.Bold)
    }else{
     Text("مسابقه تمام شد",fontSize=20.sp,fontWeight=FontWeight.Bold,color=Gold)
    }
@@ -243,7 +243,7 @@ private fun TableFelt(){
 private fun PlayerBadge(seat:Int,active:Boolean,hakim:Boolean,caption:String){
  Column(horizontalAlignment=Alignment.CenterHorizontally,modifier=Modifier.widthIn(min=58.dp)){
   Box(contentAlignment=Alignment.Center,modifier=Modifier.size(42.dp).shadow(if(active)8.dp else 0.dp,CircleShape).clip(CircleShape).background(if(active)Gold else Color(0xFF164F3D)).border(if(hakim)2.dp else 1.dp,if(hakim)Gold else Color(0x6686B49C),CircleShape)){
-   Text(if(seat==0)"شما" else "P\${seat+1}",fontSize=if(seat==0)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=if(active)FeltDark else Cream)
+   Text(if(seat==0)"شما" else "P${seat+1}",fontSize=if(seat==0)10.sp else 13.sp,fontWeight=FontWeight.Bold,color=if(active)FeltDark else Cream)
   }
   Text(if(hakim)"حاکم" else caption,fontSize=10.sp,color=if(hakim)Gold else Muted,fontWeight=if(active)FontWeight.Bold else FontWeight.Normal)
  }
