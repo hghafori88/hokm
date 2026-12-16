@@ -21,9 +21,9 @@ class EngineTest {
         val players = (0..3).map { Player("p$it", it % 2, it) }
         val plays = listOf(
             PlayedCard(players[0], Card(Suit.HEARTS, Rank.ACE)),
-            PlayedCard(players[1], Card(Suit.CLUBS, Rank.TWO)),
+            PlayedCard(players[1], Card(Suit.CLUBS, Rank.ACE)),
             PlayedCard(players[2], Card(Suit.SPADES, Rank.KING)),
-            PlayedCard(players[3], Card(Suit.CLUBS, Rank.THREE))
+            PlayedCard(players[3], Card(Suit.CLUBS, Rank.TWO))
         )
         assertEquals(players[1], TrickEvaluator.evaluate(plays, Suit.CLUBS).winner)
     }
