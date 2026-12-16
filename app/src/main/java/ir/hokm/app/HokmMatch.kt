@@ -17,7 +17,7 @@ class HokmMatch {
   val hand=hands[seat]; if(card !in hand)return false; val lead=table.firstOrNull()?.second?.suit
   if(lead!=null&&card.suit!=lead&&hand.any{it.suit==lead})return false
   hand.remove(card); table.add(seat to card)
-  if(table.size==4){val winner=trickWinner(table); tricks[winner%2]++; currentSeat=winner; table.clear()
+  if(table.size==4){val winner=trickWinner(table); tricks[winner%2]++; currentSeat=winner; trickComplete=true
    if(tricks.sum()==13)finishHand(winner)
   }else currentSeat=(seat+1)%4
   return true
@@ -25,6 +25,7 @@ class HokmMatch {
  /** Plays one rule-legal move for a bot seat. */
  fun playBotTurn(seat:Int):Boolean {
   if(phase!="PLAYING"||seat!=currentSeat||seat==0)return false
+  if(trickComplete){table.clear();trickComplete=false}
   val hand=hands[seat]; if(hand.isEmpty())return false
   val lead=table.firstOrNull()?.second?.suit
   val legal=if(lead==null)hand.toList() else hand.filter{it.suit==lead}.ifEmpty{hand.toList()}
