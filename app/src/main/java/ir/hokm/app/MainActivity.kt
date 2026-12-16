@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -117,6 +118,7 @@ private fun HokmApp(){
  val mySeat=state?.optInt("seat",if(manager.isHost)0 else -1)?:if(manager.isHost)0 else -1
  MaterialTheme(colorScheme=darkColorScheme(primary=Gold,secondary=Muted,background=FeltDark,surface=Panel,onSurface=Cream)){
   Surface(Modifier.fillMaxSize(),color=FeltDark){
+   if(refresh==Int.MIN_VALUE) Spacer(Modifier.height(0.dp))
    if(state==null){
     Column(Modifier.fillMaxSize().padding(horizontal=24.dp,vertical=22.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
      Text("حُکم",fontSize=42.sp,fontWeight=FontWeight.Black,color=Gold)
@@ -204,7 +206,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
   }
   if(phase=="SELECT_TRUMP"&&mySeat==hakim){
-   HandFan(hand,legalCodes=emptySet(),enabled=true,onPlay={})
+   HandFan(hand,legalCodes=emptySet(),enabled=false,onPlay={})
    Spacer(Modifier.height(8.dp))
    Text("خال حکم را انتخاب کنید",color=Gold,fontWeight=FontWeight.Bold,fontSize=13.sp)
    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -268,12 +270,12 @@ private fun HandFan(hand:JSONArray,legalCodes:Set<String>,enabled:Boolean,onPlay
  val count=hand.length()
  if(count==0){Spacer(Modifier.height(8.dp));return}
  BoxWithConstraints(Modifier.fillMaxWidth().height(92.dp)){
-  val cardWidth=minOf(56.dp,(maxWidth+264.dp)/13)
-  val step=if(count<=1)0.dp else (maxWidth-cardWidth)/(count-1)
+  val cardWidth=if(count<=5) minOf(68.dp,(maxWidth-12.dp*(count-1))/count) else minOf(56.dp,(maxWidth+264.dp)/13)
+  val step=if(count<=1)0.dp else if(count<=5)cardWidth+12.dp else (maxWidth-cardWidth)/(count-1)
   for(i in 0 until count){
    val code=hand.optString(i)
    val legal=legalCodes.contains(code)
-   Box(Modifier.width(cardWidth).height(88.dp).offset(x=step*i).zIndex(i.toFloat())){
+   Box(Modifier.width(cardWidth).height(88.dp).absoluteOffset(x=step*i).zIndex(i.toFloat())){
     CardFace(code,width=cardWidth,height=88.dp,enabled=enabled&&legal,dimmed=enabled&&!legal,onClick={onPlay(code)})
    }
   }
