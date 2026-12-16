@@ -10,10 +10,10 @@ class HokmMatchDealTest {
     fun onlyHakimReceivesFiveCardsBeforeTrumpSelection() {
         val match = HokmMatch()
 
-        assertEquals("SELECT_TRUMP", match.snapshotFor(0).getString("phase"))
-        assertEquals(5, match.snapshotFor(0).getJSONArray("hand").length())
+        assertEquals("SELECT_TRUMP", match.phaseName())
+        assertEquals(5, match.handSize(0))
         for (seat in 1..3) {
-            assertEquals(0, match.snapshotFor(seat).getJSONArray("hand").length())
+            assertEquals(0, match.handSize(seat))
         }
     }
 
@@ -23,8 +23,8 @@ class HokmMatchDealTest {
 
         assertTrue(match.chooseTrump(0, Suit.HEARTS))
         for (seat in 0..3) {
-            assertEquals(13, match.snapshotFor(seat).getJSONArray("hand").length())
+            assertEquals(13, match.handSize(seat))
         }
-        assertEquals(13, match.snapshotFor(0).getJSONArray("legalCards").length())
+        assertEquals(13, match.legalCards(0).size)
     }
 }
