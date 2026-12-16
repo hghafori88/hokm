@@ -195,7 +195,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
   }
   Box(Modifier.weight(1f).fillMaxWidth(),contentAlignment=Alignment.Center){
    TableFelt()
-   Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween){
+   Column(Modifier.fillMaxSize(),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween){
     PlayerBadge(seat=(mySeat+2)%4,active=phase=="PLAYING"&&current==(mySeat+2)%4,hakim=hakim==(mySeat+2)%4,caption="حریف")
     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically){
      PlayerBadge(seat=(mySeat+1)%4,active=phase=="PLAYING"&&current==(mySeat+1)%4,hakim=hakim==(mySeat+1)%4,caption="یار")
