@@ -156,7 +156,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
   Box(Modifier.fillMaxSize().padding(7.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))){
    Column(Modifier.align(Alignment.TopCenter).padding(top=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
     Text("حُکم  •  دست ${state.optInt("handNumber")}",color=Gold,fontWeight=FontWeight.Bold,fontSize=15.sp)
-    Text("تیم شما  ${scoreForTeam(mySeat,score0,score1)}   ـ   حریف  ${scoreForTeam(1-mySeat,score0,score1)}",color=Color.White,fontSize=12.sp)
+    Text("تیم شما  ${scoreForTeam(mySeat,score0,score1)}   ـ   حریف  ${scoreForTeam((mySeat+1)%4,score0,score1)}",color=Color.White,fontSize=12.sp)
    }
    PlayerBadge("یار شما",2,mySeat,hakim,current,Modifier.align(Alignment.TopCenter).offset(y=42.dp),true)
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=5.dp),false)
@@ -201,13 +201,14 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      Text(if(score0>=7)"تیم اول برنده شد" else "تیم دوم برنده شد",color=Color.White)
      Button(onClick=onExit){Text("بازگشت به منو")}
     }
-   }else{
+   }
+   if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
     Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=3.dp).offset(y=(-8).dp).height(112.dp),horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.Bottom){
      val slot=w/13
      sortedHand.forEach{code->
       Box(Modifier.width(slot).fillMaxHeight(),contentAlignment=Alignment.BottomCenter){
-       CardFace(code,Modifier.width((slot*1.95f).coerceAtMost(58.dp)).height(91.dp).clickable(enabled=current==mySeat){onPlay(code)},current!=mySeat)
+       CardFace(code,Modifier.width((slot*1.95f).coerceAtMost(58.dp)).height(91.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
       }
      }
     }
