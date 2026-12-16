@@ -159,8 +159,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     Text("تیم شما  ${scoreForTeam(mySeat,score0,score1)}   ـ   حریف  ${scoreForTeam((mySeat+1)%4,score0,score1)}",color=Color.White,fontSize=12.sp)
    }
    PlayerBadge("یار شما",2,mySeat,hakim,current,Modifier.align(Alignment.TopCenter).offset(y=42.dp),true)
-   PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=5.dp),false)
-   PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-5).dp),false)
+   PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(190.dp),false)
+   PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(190.dp),false)
    // Trick piles: each small back represents one won trick.
    TrickPile(mine,Modifier.align(Alignment.BottomStart).offset(x=12.dp,y=(-h*.265f)), "بردهای تیم شما")
    TrickPile(theirs,Modifier.align(Alignment.TopCenter).offset(y=92.dp), "بردهای حریف", compact=true)
@@ -239,12 +239,51 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
  val suit=code.substringBefore(":")
  val rank=code.substringAfter(":")
  val red=suit=="HEARTS"||suit=="DIAMONDS"
+ val ink=if(red)Color(0xFFC51F36) else Color(0xFF17212B)
  val symbol=when(suit){"HEARTS"->"♥";"DIAMONDS"->"♦";"CLUBS"->"♣";"SPADES"->"♠";else->"?"}
  val rankText=when(rank){"TWO"->"2";"THREE"->"3";"FOUR"->"4";"FIVE"->"5";"SIX"->"6";"SEVEN"->"7";"EIGHT"->"8";"NINE"->"9";"TEN"->"10";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";"ACE"->"A";else->rank}
- Column(modifier.clip(RoundedCornerShape(6.dp)).background(Cream).border(1.dp,Color(0xFF77766F),RoundedCornerShape(6.dp)).padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.SpaceBetween){
-  Text(rankText,color=if(red)Color(0xFFD71935) else Ink,fontWeight=FontWeight.Black,fontSize=14.sp,lineHeight=14.sp)
-  Text(symbol,color=if(red)Color(0xFFD71935) else Ink,fontSize=25.sp,lineHeight=26.sp)
-  Text(symbol,color=if(red)Color(0xFFD71935) else Ink,fontSize=12.sp)
+ val count=when(rank){"TWO"->2;"THREE"->3;"FOUR"->4;"FIVE"->5;"SIX"->6;"SEVEN"->7;"EIGHT"->8;"NINE"->9;"TEN"->10;else->0}
+ val pipRows=when(count){
+  2->listOf("C","C");3->listOf("C","C","C");4->listOf("LR","LR");5->listOf("LR","C","LR")
+  6->listOf("LR","LR","LR");7->listOf("LR","C","LR","LR");8->listOf("LR","LR","LR","LR")
+  9->listOf("LR","LR","C","LR","LR");10->listOf("LR","LR","LR","LR","LR");else->emptyList()
+ }
+ Box(modifier.clip(RoundedCornerShape(6.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
+  .border(1.dp,Color(0xFF77736A),RoundedCornerShape(6.dp))){
+  Column(Modifier.fillMaxSize().padding(3.dp),verticalArrangement=Arrangement.SpaceBetween){
+   Column(horizontalAlignment=Alignment.Start,verticalArrangement=Arrangement.spacedBy((-3).dp)){
+    Text(rankText,color=ink,fontWeight=FontWeight.Black,fontSize=if(rank=="TEN")11.sp else 13.sp,lineHeight=13.sp)
+    Text(symbol,color=ink,fontSize=11.sp,lineHeight=11.sp)
+   }
+   if(count>0){
+    Column(Modifier.fillMaxWidth().weight(1f).padding(vertical=2.dp),verticalArrangement=Arrangement.SpaceEvenly){
+     pipRows.forEach{row->
+      Row(Modifier.fillMaxWidth(),horizontalArrangement=if(row=="C")Arrangement.Center else Arrangement.SpaceBetween){
+       if(row=="LR")Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
+       Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
+       if(row=="LR")Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
+      }
+     }
+    }
+   }else{
+    Column(Modifier.fillMaxWidth().weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
+     Text(rankText,color=ink,fontSize=25.sp,fontWeight=FontWeight.Black)
+     Text(symbol,color=ink,fontSize=27.sp)
+    }
+   }
+   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.Bottom){
+    Text(symbol,color=ink,fontSize=10.sp)
+    Text(rankText,color=ink,fontWeight=FontWeight.Black,fontSize=12.sp)
+   }
+  }
+ }
+}
+
+@Composable
+private fun CardBack(modifier:Modifier=Modifier){
+ Box(modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFF173B66)).border(1.dp,Color(0xFFE5D7B5),RoundedCornerShape(3.dp)).padding(2.dp)
+  .border(1.dp,Color(0xFFB9C9D8),RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
+  Text("✥",color=Color(0xFFE8D6A9),fontSize=11.sp,fontWeight=FontWeight.Black)
  }
 }
 
@@ -254,9 +293,7 @@ private fun TrickPile(count:Int,modifier:Modifier,label:String,compact:Boolean=f
   Text(label,color=Color.White.copy(alpha=.8f),fontSize=9.sp)
   Row(horizontalArrangement=Arrangement.spacedBy((-12).dp),verticalAlignment=Alignment.CenterVertically){
    repeat(count.coerceIn(0,7)){i->
-    Box(Modifier.size(if(compact)19.dp else 23.dp,if(compact)27.dp else 32.dp).offset(y=(i%2*2).dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFE9E2CF)).border(1.dp,Color(0xFF4A3A29),RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
-     Text("◆",color=Color(0xFF8A202A),fontSize=10.sp)
-    }
+    CardBack(Modifier.size(if(compact)19.dp else 23.dp,if(compact)27.dp else 32.dp).offset(y=(i%2*2).dp))
    }
   }
   Text("$count / 7",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
