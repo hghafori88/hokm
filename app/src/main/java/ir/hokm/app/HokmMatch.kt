@@ -30,7 +30,7 @@ class HokmMatch {
   val legal=if(lead==null)hand.toList() else hand.filter{it.suit==lead}.ifEmpty{hand.toList()}
   val chosen=if(table.isEmpty()){
    val longest=hand.groupingBy{it.suit}.eachCount().maxByOrNull{it.value}?.key
-   legal.filter{it.suit==longest}.maxByOrNull{it.rank.strength} ?: legal.minByOrNull{it.rank.strength}
+   legal.filter{it.suit==longest}.maxByOrNull{it.rank.strength} ?: legal.minByOrNull{it.rank.strength}!!
   }else{
    val winner=trickWinner(table)
    val winningCard=table.first{it.first==winner}.second
