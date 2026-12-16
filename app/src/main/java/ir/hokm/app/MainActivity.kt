@@ -214,7 +214,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     }
    }
    TextButton(onClick=onExit,modifier=Modifier.align(Alignment.TopEnd).padding(top=2.dp,end=4.dp)){Text("خروج",color=Color(0xFFFFD99A),fontSize=11.sp)}
-   if(phase=="PLAYING")Text("خال‌ها به ترتیب گروه‌بندی شده‌اند",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=119.dp),color=Color.White.copy(alpha=.65f),fontSize=9.sp)
+   if(phase=="PLAYING")Text("کارت‌ها بر اساس خال و ارزش مرتب شده‌اند",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=119.dp),color=Color.White.copy(alpha=.65f),fontSize=9.sp)
   }
  }
 }
