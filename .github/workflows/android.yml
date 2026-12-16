@@ -34,6 +34,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Confirm source revision
+        run: git rev-parse HEAD
       - name: Run game engine tests
         run: gradle --no-daemon :core:game-engine:test
       - name: Build debug APK
