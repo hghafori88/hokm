@@ -32,7 +32,7 @@ class HokmMatch {
   currentSeat=hakimSeat
  }
 
- /** After trump selection, deal eight more cards to every player. */
+ /** After trump selection, the hakim gets eight more cards and each other player gets thirteen. */
  fun chooseTrump(seat:Int,suit:Suit):Boolean {
   if(phase!="SELECT_TRUMP"||seat!=hakimSeat)return false
   trump=suit
