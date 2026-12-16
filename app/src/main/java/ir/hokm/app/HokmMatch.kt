@@ -3,7 +3,7 @@ import ir.hokm.engine.*
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** Host-authoritative Hokm match engine. */
+/** Host-authoritative Hokm match engine, also used by the local solo-vs-bots mode. */
 class HokmMatch {
  private val hands=Array(4){mutableListOf<Card>()}; private val scores=intArrayOf(0,0); private val tricks=intArrayOf(0,0)
  private var deck:List<Card> = emptyList(); private var nextCard=0; private val table=mutableListOf<Pair<Int,Card>>()
@@ -17,12 +17,46 @@ class HokmMatch {
   val hand=hands[seat]; if(card !in hand)return false; val lead=table.firstOrNull()?.second?.suit
   if(lead!=null&&card.suit!=lead&&hand.any{it.suit==lead})return false
   hand.remove(card); table.add(seat to card)
-  if(table.size==4){val leadSuit=table.first().second.suit; val trumpSuit=trump?:return false
-   val winner=table.maxWithOrNull(compareBy<Pair<Int,Card>>{when(it.second.suit){trumpSuit->2;leadSuit->1;else->0}}.thenBy{it.second.rank.strength})!!.first
-   tricks[winner%2]++; currentSeat=winner; table.clear()
+  if(table.size==4){val winner=trickWinner(table); tricks[winner%2]++; currentSeat=winner; table.clear()
    if(tricks.sum()==13)finishHand(winner)
   }else currentSeat=(seat+1)%4
   return true
+ }
+ /** Plays one rule-legal move for a bot seat. */
+ fun playBotTurn(seat:Int):Boolean {
+  if(phase!="PLAYING"||seat!=currentSeat||seat==0)return false
+  val hand=hands[seat]; if(hand.isEmpty())return false
+  val lead=table.firstOrNull()?.second?.suit
+  val legal=if(lead==null)hand.toList() else hand.filter{it.suit==lead}.ifEmpty{hand.toList()}
+  val chosen=if(table.isEmpty()){
+   val longest=hand.groupingBy{it.suit}.eachCount().maxByOrNull{it.value}?.key
+   legal.filter{it.suit==longest}.maxByOrNull{it.rank.strength} ?: legal.minByOrNull{it.rank.strength}
+  }else{
+   val winner=trickWinner(table)
+   val winningCard=table.first{it.first==winner}.second
+   val partnerWinning=winner%2==seat%2
+   val beating=if(partnerWinning)emptyList() else legal.filter{beats(it,winningCard,table.first().second.suit,trump!!)}
+   if(beating.isNotEmpty())beating.minByOrNull{it.rank.strength}!!
+   else legal.minByOrNull{it.rank.strength}!!
+  }
+  return playCard(seat,chosen)
+ }
+ /** A bot chooses the suit with the strongest five-card holding. */
+ fun chooseBotTrump(seat:Int):Boolean {
+  if(phase!="SELECT_TRUMP"||seat!=hakimSeat||seat==0)return false
+  val suit=Suit.entries.maxByOrNull{s->hands[seat].filter{it.suit==s}.sumOf{it.rank.strength}+
+   hands[seat].count{it.suit==s}*3} ?: Suit.SPADES
+  return chooseTrump(seat,suit)
+ }
+ private fun beats(candidate:Card,current:Card,lead:Suit,trumpSuit:Suit):Boolean {
+  val candidateTier=when(candidate.suit){trumpSuit->2;lead->1;else->0}
+  val currentTier=when(current.suit){trumpSuit->2;lead->1;else->0}
+  return candidateTier>currentTier||(candidateTier==currentTier&&candidate.rank.strength>current.rank.strength)
+ }
+ private fun trickWinner(plays:List<Pair<Int,Card>>):Int {
+  val lead=plays.first().second.suit;val trumpSuit=trump?:lead
+  return plays.maxWithOrNull(compareBy<Pair<Int,Card>>{when(it.second.suit){trumpSuit->2;lead->1;else->0}}
+   .thenBy{it.second.rank.strength})!!.first
  }
  private fun finishHand(lastWinner:Int){val team=if(tricks[0]>=7)0 else 1; val pts=if(team==hakimSeat%2&&tricks[team]==13)3 else 1
   scores[team]+=pts
