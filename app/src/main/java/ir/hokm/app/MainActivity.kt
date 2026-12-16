@@ -269,7 +269,7 @@ private fun TableCards(table:JSONArray,mySeat:Int){
 private fun HandFan(hand:JSONArray,legalCodes:Set<String>,enabled:Boolean,onPlay:(String)->Unit){
  val count=hand.length()
  if(count==0){Spacer(Modifier.height(8.dp));return}
- BoxWithConstraints(Modifier.fillMaxWidth().height(92.dp),contentAlignment=Alignment.TopLeft){
+ BoxWithConstraints(Modifier.fillMaxWidth().height(92.dp),contentAlignment=Alignment.TopEnd){
   val cardWidth=if(count<=5) minOf(68.dp,(maxWidth-12.dp*(count-1))/count) else minOf(56.dp,(maxWidth+264.dp)/13)
   val step=if(count<=1)0.dp else if(count<=5)cardWidth+12.dp else (maxWidth-cardWidth)/(count-1)
   for(i in 0 until count){
