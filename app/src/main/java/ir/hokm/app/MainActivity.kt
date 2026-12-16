@@ -46,6 +46,7 @@ private fun HokmApp(){
  val seats= remember { mutableStateMapOf<String,Int>() }
  var info by remember { mutableStateOf("برای شروع، میز بسازید یا به میز نزدیک بپیوندید.") }
  var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+ var soloMode by remember { mutableStateOf(false) }
  val permissionLauncher= rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ result ->
   if(result.values.all{it}) pendingAction?.invoke() else info="برای اتصال محلی باید مجوزهای دستگاه تأیید شوند."
   pendingAction=null
@@ -62,6 +63,20 @@ private fun HokmApp(){
   val m=match?:return
   gameState=m.snapshotFor(0)
   seats.forEach{(endpoint,seat)->manager.send(endpoint,m.snapshotFor(seat))}
+ }
+ fun advanceBots(){
+  if(!soloMode)return
+  val m=match?:return
+  var safety=0
+  while(safety++<60){
+   val snapshot=m.snapshotFor(0)
+   when(snapshot.optString("phase")){
+    "SELECT_TRUMP"->{val hakim=snapshot.optInt("hakimSeat");if(hakim==0)break else if(!m.chooseBotTrump(hakim))break}
+    "PLAYING"->{val seat=snapshot.optInt("currentSeat");if(seat==0)break else if(!m.playBotTurn(seat))break}
+    else->break
+   }
+  }
+  publish()
  }
  SideEffect {
   manager.onChanged={refresh++}
@@ -99,7 +114,8 @@ private fun HokmApp(){
      Text(manager.status,color=Color.White,textAlign=TextAlign.Center)
      Text(info,color=Color(0xFFB8D5C5),textAlign=TextAlign.Center)
      Spacer(Modifier.height(16.dp))
-     MenuAction("ایجاد میز (میزبان)"){requestNearby{manager.startHosting("میز حکم")}}
+     MenuAction("بازی آزمایشی با ۳ بات"){manager.stop();soloMode=true;seats.clear();match=HokmMatch();info="شما بازیکن اول هستید؛ سه بات بازی را کامل می‌کنند.";advanceBots()}
+     MenuAction("ایجاد میز (میزبان)"){soloMode=false;requestNearby{manager.startHosting("میز حکم")}}
      MenuAction("جست‌وجوی میزهای نزدیک"){requestNearby{manager.startDiscovery()}}
      Text("بازیکنان و میزهای پیدا شده",color=gold,fontWeight=FontWeight.Bold)
      manager.peers.forEach{peer->MenuAction("پیوستن به "+peer.name){manager.connect(peer)}}
@@ -110,10 +126,10 @@ private fun HokmApp(){
      if(manager.connected.isNotEmpty())MenuAction("قطع اتصال"){manager.stop();match=null;gameState=null;seats.clear()}
     }else{
      GameTable(state=state,mySeat=mySeat,onTrump={suit->
-      if(manager.isHost){if(match?.chooseTrump(0,suit)==true)publish()}else manager.sendToHost(JSONObject().put("type","TRUMP").put("suit",suit.name))
+      if(soloMode){if(match?.chooseTrump(0,suit)==true)advanceBots()}else if(manager.isHost){if(match?.chooseTrump(0,suit)==true)publish()}else manager.sendToHost(JSONObject().put("type","TRUMP").put("suit",suit.name))
      },onPlay={code->
       val card=HokmMatch.parseCard(code)
-      if(card!=null){if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))}
+      if(card!=null){if(soloMode){if(match?.playCard(0,card)==true)advanceBots()}else if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))}
      })
      Spacer(Modifier.height(12.dp))
      Text(manager.status,color=Color(0xFFB8D5C5),fontSize=12.sp)
