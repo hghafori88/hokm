@@ -36,7 +36,7 @@ class HokmMatch {
  fun chooseTrump(seat:Int,suit:Suit):Boolean {
   if(phase!="SELECT_TRUMP"||seat!=hakimSeat)return false
   trump=suit
-  repeat(8){for(s in 0..3)hands[s].add(deck[nextCard++])}
+  for(s in 0..3){repeat(if(s==hakimSeat)8 else 13){hands[s].add(deck[nextCard++])}}
   phase="PLAYING"
   currentSeat=hakimSeat
   return true
