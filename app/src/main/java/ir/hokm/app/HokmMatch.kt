@@ -7,13 +7,13 @@ import org.json.JSONObject
 class HokmMatch {
  private val hands=Array(4){mutableListOf<Card>()}; private val scores=intArrayOf(0,0); private val tricks=intArrayOf(0,0)
  private var deck:List<Card> = emptyList(); private var nextCard=0; private val table=mutableListOf<Pair<Int,Card>>()
- private var trump:Suit?=null; private var phase="SELECT_TRUMP"; private var hakimSeat=0; private var currentSeat=0; private var handNumber=1
+ private var trump:Suit?=null; private var phase="SELECT_TRUMP"; private var hakimSeat=0; private var currentSeat=0; private var handNumber=1; private var trickComplete=false
  init { dealFirstFive() }
- private fun dealFirstFive(){ deck=Deck.standard52().shuffled(); hands.forEach{it.clear()}; table.clear(); nextCard=0
+ private fun dealFirstFive(){ deck=Deck.standard52().shuffled(); hands.forEach{it.clear()}; table.clear(); trickComplete=false; nextCard=0
   repeat(5){for(s in 0..3) hands[s].add(deck[nextCard++])}; trump=null; tricks[0]=0; tricks[1]=0; phase="SELECT_TRUMP"; currentSeat=hakimSeat }
  fun chooseTrump(seat:Int,suit:Suit):Boolean { if(phase!="SELECT_TRUMP"||seat!=hakimSeat)return false; trump=suit
   repeat(8){for(s in 0..3)hands[s].add(deck[nextCard++])}; phase="PLAYING"; currentSeat=hakimSeat; return true }
- fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat||table.any{it.first==seat})return false
+ fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat)return false\n  if(trickComplete){table.clear();trickComplete=false}\n  if(table.any{it.first==seat})return false
   val hand=hands[seat]; if(card !in hand)return false; val lead=table.firstOrNull()?.second?.suit
   if(lead!=null&&card.suit!=lead&&hand.any{it.suit==lead})return false
   hand.remove(card); table.add(seat to card)
