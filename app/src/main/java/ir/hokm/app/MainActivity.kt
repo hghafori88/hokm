@@ -162,7 +162,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=5.dp),false)
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-5).dp),false)
    // Trick piles: each small back represents one won trick.
-   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.265f)), "بردهای تیم شما")
+   TrickPile(mine,Modifier.align(Alignment.BottomStart).offset(x=12.dp,y=(-h*.265f)), "بردهای تیم شما")
    TrickPile(theirs,Modifier.align(Alignment.TopCenter).offset(y=92.dp), "بردهای حریف", compact=true)
    // Four played cards stay in fixed seats around the centre.
    for(i in 0 until table.length()){
