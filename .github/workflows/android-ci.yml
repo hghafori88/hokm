@@ -1,4 +1,4 @@
-name: Android CI
+name: Android CI - verified build
 on:
   push:
     branches: [ main, develop ]
