@@ -112,8 +112,8 @@ private fun HokmApp(){
      GameTable(state=state,mySeat=mySeat,onTrump={suit->
       if(manager.isHost){if(match?.chooseTrump(0,suit)==true)publish()}else manager.sendToHost(JSONObject().put("type","TRUMP").put("suit",suit.name))
      },onPlay={code->
-      val card=HokmMatch.parseCard(code)?:return@GameTable
-      if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))
+      val card=HokmMatch.parseCard(code)
+      if(card!=null){if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))}
      })
      Spacer(Modifier.height(12.dp))
      Text(manager.status,color=Color(0xFFB8D5C5),fontSize=12.sp)
