@@ -203,8 +203,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    // Trick piles: each small back represents one won trick.
    // Separate, labeled trick piles: our team at the player's lower-right,
    // opponents at the physical left beside the left opponent.
-   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-37).dp,y=(-h*.26f)+5.dp),"برد تیم شما",false,4)
-   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=35.dp,y=113.dp),"برد حریف",true,4)
+   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-52).dp,y=(-h*.26f)-10.dp),"برد تیم شما",false,4)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=50.dp,y=128.dp),"برد حریف",true,4)
    // All four played cards stay visible in their fixed seats until the host collects the trick.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
