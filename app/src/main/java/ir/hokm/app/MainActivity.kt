@@ -236,48 +236,19 @@ private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:I
  }
 }
 
+private fun cardGlyph(code:String):String {
+ val suitBase=when(code.substringBefore(":")){"SPADES"->0x1F0A0;"HEARTS"->0x1F0B0;"DIAMONDS"->0x1F0C0;"CLUBS"->0x1F0D0;else->0x1F0A0}
+ val rankOffset=when(code.substringAfter(":")){"ACE"->1;"TWO"->2;"THREE"->3;"FOUR"->4;"FIVE"->5;"SIX"->6;"SEVEN"->7;"EIGHT"->8;"NINE"->9;"TEN"->10;"JACK"->11;"QUEEN"->13;"KING"->14;else->1}
+ return String(Character.toChars(suitBase+rankOffset))
+}
+
 @Composable
 private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=false){
- val suit=code.substringBefore(":")
- val rank=code.substringAfter(":")
- val red=suit=="HEARTS"||suit=="DIAMONDS"
- val ink=if(red)Color(0xFFC51F36) else Color(0xFF17212B)
- val symbol=when(suit){"HEARTS"->"♥";"DIAMONDS"->"♦";"CLUBS"->"♣";"SPADES"->"♠";else->"?"}
- val rankText=when(rank){"TWO"->"2";"THREE"->"3";"FOUR"->"4";"FIVE"->"5";"SIX"->"6";"SEVEN"->"7";"EIGHT"->"8";"NINE"->"9";"TEN"->"10";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";"ACE"->"A";else->rank}
- val count=when(rank){"TWO"->2;"THREE"->3;"FOUR"->4;"FIVE"->5;"SIX"->6;"SEVEN"->7;"EIGHT"->8;"NINE"->9;"TEN"->10;else->0}
- val pipRows=when(count){
-  2->listOf("C","C");3->listOf("C","C","C");4->listOf("LR","LR");5->listOf("LR","C","LR")
-  6->listOf("LR","LR","LR");7->listOf("LR","C","LR","LR");8->listOf("LR","LR","LR","LR")
-  9->listOf("LR","LR","C","LR","LR");10->listOf("LR","LR","LR","LR","LR");else->emptyList()
- }
- Box(modifier.clip(RoundedCornerShape(6.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
-  .border(1.dp,Color(0xFF77736A),RoundedCornerShape(6.dp))){
-  Column(Modifier.fillMaxSize().padding(3.dp),verticalArrangement=Arrangement.SpaceBetween){
-   Column(horizontalAlignment=Alignment.Start,verticalArrangement=Arrangement.spacedBy((-3).dp)){
-    Text(rankText,color=ink,fontWeight=FontWeight.Black,fontSize=if(rank=="TEN")11.sp else 13.sp,lineHeight=13.sp)
-    Text(symbol,color=ink,fontSize=11.sp,lineHeight=11.sp)
-   }
-   if(count>0){
-    Column(Modifier.fillMaxWidth().weight(1f).padding(vertical=2.dp),verticalArrangement=Arrangement.SpaceEvenly){
-     pipRows.forEach{row->
-      Row(Modifier.fillMaxWidth(),horizontalArrangement=if(row=="C")Arrangement.Center else Arrangement.SpaceBetween){
-       if(row=="LR")Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
-       Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
-       if(row=="LR")Text(symbol,color=ink,fontSize=if(count>=8)10.sp else 12.sp,lineHeight=12.sp)
-      }
-     }
-    }
-   }else{
-    Column(Modifier.fillMaxWidth().weight(1f),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-     Text(rankText,color=ink,fontSize=25.sp,fontWeight=FontWeight.Black)
-     Text(symbol,color=ink,fontSize=27.sp)
-    }
-   }
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End,verticalAlignment=Alignment.Bottom){
-    Text(symbol,color=ink,fontSize=10.sp)
-    Text(rankText,color=ink,fontWeight=FontWeight.Black,fontSize=12.sp)
-   }
-  }
+ Box(modifier.clip(RoundedCornerShape(5.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
+  .border(1.dp,Color(0xFF77736A),RoundedCornerShape(5.dp)),contentAlignment=Alignment.Center){
+  Text(cardGlyph(code),fontSize=31.sp,lineHeight=34.sp,textAlign=TextAlign.Center,
+   color=if(disabled)Color(0xFF77736A) else Color.Unspecified,
+   modifier=Modifier.fillMaxSize().padding(0.dp))
  }
 }
 
