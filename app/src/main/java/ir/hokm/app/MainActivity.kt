@@ -183,16 +183,20 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     if(phase=="PLAYING")Text(if(current==mySeat)"نوبت شماست" else "نوبت بازیکن ${relativeSeatName(current,mySeat)}",color=Color.White,fontSize=12.sp)
    }
    // Bottom player information and hand
-   PlayerBadge("شما",0,mySeat,hakim,current,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.245f)),true)
+   PlayerBadge("شما",0,mySeat,hakim,current,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.196f)),true)
    if(phase=="SELECT_TRUMP"){
     Box(Modifier.align(Alignment.Center).padding(horizontal=65.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(14.dp)){
      Column(horizontalAlignment=Alignment.CenterHorizontally){
       Text(if(mySeat==hakim)"۵ کارت اول شما؛ خال حکم را انتخاب کنید" else "منتظر انتخاب حکم توسط حاکم...",color=Gold,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
-      if(mySeat==hakim)Row(horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically){
-       listOf(ir.hokm.engine.Suit.HEARTS,ir.hokm.engine.Suit.DIAMONDS,ir.hokm.engine.Suit.CLUBS,ir.hokm.engine.Suit.SPADES).forEach{s->
-        val red=s==ir.hokm.engine.Suit.HEARTS||s==ir.hokm.engine.Suit.DIAMONDS
-        Surface(onClick={onTrump(s)},shape=RoundedCornerShape(12.dp),color=Color(0xFF315B47),border=androidx.compose.foundation.BorderStroke(1.dp,Gold),modifier=Modifier.size(58.dp)){
-         Box(contentAlignment=Alignment.Center){Text(suitSymbol(s.name),fontSize=when(s){ir.hokm.engine.Suit.CLUBS->46.sp;ir.hokm.engine.Suit.DIAMONDS->40.sp;else->42.sp},lineHeight=48.sp,fontWeight=FontWeight.Black,color=if(red)Color(0xFFFF6464) else Color.White)}
+      if(mySeat==hakim)Column(verticalArrangement=Arrangement.spacedBy(10.dp),horizontalAlignment=Alignment.CenterHorizontally){
+       listOf(ir.hokm.engine.Suit.HEARTS,ir.hokm.engine.Suit.DIAMONDS,ir.hokm.engine.Suit.CLUBS,ir.hokm.engine.Suit.SPADES).chunked(2).forEach{rowSuits->
+        Row(horizontalArrangement=Arrangement.spacedBy(14.dp),verticalAlignment=Alignment.CenterVertically){
+         rowSuits.forEach{s->
+          val red=s==ir.hokm.engine.Suit.HEARTS||s==ir.hokm.engine.Suit.DIAMONDS
+          Surface(onClick={onTrump(s)},shape=RoundedCornerShape(14.dp),color=Color(0xFF315B47),border=androidx.compose.foundation.BorderStroke(1.5.dp,Gold),modifier=Modifier.size(76.dp)){
+           Box(contentAlignment=Alignment.Center){Text(suitSymbol(s.name),fontSize=56.sp,lineHeight=60.sp,fontWeight=FontWeight.Black,color=if(red)Color(0xFFFF6464) else Color.White)}
+          }
+         }
         }
        }
       }
@@ -207,16 +211,16 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
    if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
-    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(120.dp),contentAlignment=Alignment.BottomStart){
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(142.dp),contentAlignment=Alignment.BottomStart){
      val cardWidth=60.dp
      val step=((w-10.dp-cardWidth)/12).coerceAtLeast(0.dp)
      sortedHand.forEachIndexed{index,code->
-      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(112.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
+      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
      }
     }
    }
    TextButton(onClick=onExit,modifier=Modifier.align(Alignment.TopEnd).padding(top=2.dp,end=4.dp)){Text("خروج",color=Color(0xFFFFD99A),fontSize=11.sp)}
-   if(phase=="PLAYING")Text("کارت‌ها بر اساس خال و ارزش مرتب شده‌اند",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=119.dp),color=Color.White.copy(alpha=.65f),fontSize=9.sp)
+   if(phase=="PLAYING")Text("کارت‌ها بر اساس خال و ارزش مرتب شده‌اند",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=141.dp),color=Color.White.copy(alpha=.65f),fontSize=9.sp)
   }
  }
 }
@@ -228,7 +232,7 @@ private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:I
   if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
    if(hakim==(mySeat+relative)%4)Text("👑",fontSize=22.sp,lineHeight=22.sp)
    Text(label,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
-   Row(verticalAlignment=Alignment.CenterVertically){if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Black);if(active)Text("  ● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)}
+   Row(verticalAlignment=Alignment.CenterVertically){if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=9.sp,fontWeight=FontWeight.Black);if(active)Text("  ● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)}
   }else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
    if(hakim==(mySeat+relative)%4)Text("👑",fontSize=18.sp,lineHeight=18.sp)
    Text(label,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
@@ -246,7 +250,9 @@ private fun suitSymbol(code:String):String=when(code.substringBefore(":").upperc
 private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=false){
  val suit=code.substringBefore(":")
  val rank=when(code.substringAfter(":")){
-  "ACE"->"A";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";"TEN"->"10";else->code.substringAfter(":").take(2)
+  "ACE"->"A";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";
+  "TEN"->"10";"NINE"->"9";"EIGHT"->"8";"SEVEN"->"7";"SIX"->"6";
+  "FIVE"->"5";"FOUR"->"4";"THREE"->"3";"TWO"->"2";else->"?"
  }
  val red=suit=="HEARTS"||suit=="DIAMONDS"
  val ink=if(disabled)Color(0xFF777777) else if(red)Color(0xFFC62828) else Color(0xFF171B20)
