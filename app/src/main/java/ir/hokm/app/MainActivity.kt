@@ -32,6 +32,7 @@ import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val Felt = Color(0xFF0A382C)
 private val FeltLight = Color(0xFF15513D)
@@ -57,6 +58,7 @@ private fun HokmApp(){
  var info by remember { mutableStateOf("برای شروع، میز بسازید یا به میز نزدیک بپیوندید.") }
  var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
  var soloMode by remember { mutableStateOf(false) }
+ val scope = rememberCoroutineScope()
  val permissionLauncher= rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ result ->
   if(result.values.all{it}) pendingAction?.invoke() else info="برای اتصال محلی باید مجوزهای دستگاه تأیید شوند."
   pendingAction=null
@@ -76,17 +78,19 @@ private fun HokmApp(){
  }
  fun advanceBots(){
   if(!soloMode)return
-  val m=match?:return
-  var safety=0
-  while(safety++<60){
-   val snapshot=m.snapshotFor(0)
-   when(snapshot.optString("phase")){
-    "SELECT_TRUMP"->{val hakim=snapshot.optInt("hakimSeat");if(hakim==0)break else if(!m.chooseBotTrump(hakim))break}
-    "PLAYING"->{val seat=snapshot.optInt("currentSeat");if(seat==0)break else if(!m.playBotTurn(seat))break}
-    else->break
+  scope.launch {
+   val m=match?:return@launch
+   var safety=0
+   while(safety++<60){
+    val snapshot=m.snapshotFor(0)
+    when(snapshot.optString("phase")){
+     "SELECT_TRUMP"->{val hakim=snapshot.optInt("hakimSeat");if(hakim==0)break else {if(!m.chooseBotTrump(hakim))break;publish();delay(500)}}
+     "PLAYING"->{val seat=snapshot.optInt("currentSeat");if(seat==0)break else {if(!m.playBotTurn(seat))break;publish();delay(1000)}}
+     else->break
+    }
    }
+   publish()
   }
-  publish()
  }
  SideEffect {
   manager.onChanged={refresh++}
@@ -132,10 +136,10 @@ private fun HokmApp(){
     }
    }else{
     GameTable(state=state,mySeat=mySeat,onTrump={suit->
-     if(soloMode){if(match?.chooseTrump(0,suit)==true)advanceBots()}else if(manager.isHost){if(match?.chooseTrump(0,suit)==true)publish()}else manager.sendToHost(JSONObject().put("type","TRUMP").put("suit",suit.name))
+     if(soloMode){if(match?.chooseTrump(0,suit)==true){publish();advanceBots()}}else if(manager.isHost){if(match?.chooseTrump(0,suit)==true)publish()}else manager.sendToHost(JSONObject().put("type","TRUMP").put("suit",suit.name))
     },onPlay={code->
      val card=HokmMatch.parseCard(code)
-     if(card!=null){if(soloMode){if(match?.playCard(0,card)==true)advanceBots()}else if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))}
+     if(card!=null){if(soloMode){if(match?.playCard(0,card)==true){publish();advanceBots()}}else if(manager.isHost){if(match?.playCard(0,card)==true)publish()}else manager.sendToHost(JSONObject().put("type","PLAY").put("card",code))}
     },onExit={manager.stop();match=null;gameState=null;seats.clear();soloMode=false;info="از میز خارج شدید."})
    }
   }
