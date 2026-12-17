@@ -79,8 +79,8 @@ private fun HokmApp(){
   val snapshot=m.snapshotFor(0)
   gameState=snapshot
   seats.forEach{(endpoint,seat)->manager.send(endpoint,m.snapshotFor(seat))}
-  val completedTrick=snapshot.optBoolean("trickComplete")
   val completedHand=snapshot.optString("phase")=="HAND_FINISHED"
+  val completedTrick=snapshot.optBoolean("trickComplete")&&snapshot.optString("phase")=="PLAYING"
   if((completedTrick||completedHand)&&!transitionScheduled){
    transitionScheduled=true
    scope.launch {
