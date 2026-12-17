@@ -17,3 +17,6 @@ gradle :app:assembleDebug
 
 ## Important implementation status
 This is an early UI and rules-engine prototype, **not yet a playable four-player game**. Google Nearby Connections, complete match state machine, table gameplay UI, and reconnection handling are not implemented yet. The debug APK, when built, is for UI/prototype evaluation only.
+
+## Game flow
+Each hand ends as soon as a team wins seven tricks. The current hakim remains hakim for the next hand and selects trump again. A 7–0 win by the hakim's team is scored as a kot (3 points).
