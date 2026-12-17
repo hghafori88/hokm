@@ -86,7 +86,9 @@ private fun HokmApp(){
   if((completedTrick||completedHand)&&!transitionScheduled){
    transitionScheduled=true
    scope.launch {
-    delay(if(completedTrick)1800 else 2400)
+    // All four cards are already in the table snapshot; allow the drop animation,
+    // then keep the complete trick visible for one full second before collecting.
+    delay(1400)
     val active=match
     if(active!=null){
      val latest=active.snapshotFor(0)
@@ -182,16 +184,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  val sortedHand=remember(hand.toCardCodes()){hand.toCardCodes().sortedWith(compareBy<String>{suitOrder(it)}.thenBy{rankOrder(it)})}
  var selectedCard by remember(mySeat) { mutableStateOf<String?>(null) }
  val tableCards = remember(table.toCardCodesWithSeats()) { table.toCardCodesWithSeats() }
- var visibleTableCount by remember { mutableIntStateOf(0) }
- var previousTableCards by remember { mutableStateOf<List<Pair<Int,String>>>(emptyList()) }
- LaunchedEffect(tableCards) {
-  val isExtension = previousTableCards.isNotEmpty() && tableCards.size >= previousTableCards.size && tableCards.take(previousTableCards.size) == previousTableCards
-  if (!isExtension) visibleTableCount = 0
-  previousTableCards = tableCards
-  var shown = if (isExtension) visibleTableCount.coerceAtMost(tableCards.size) else 0
-  if (shown == 0 && tableCards.isNotEmpty()) { visibleTableCount = 1; shown = 1 }
-  while (shown < tableCards.size) { delay(1000); shown++; visibleTableCount = shown }
- }
+ // Render every card in the authoritative table snapshot immediately.
+ // The host clears the trick only after the fourth card has been visible for one second.
  LaunchedEffect(hand.toCardCodes(), phase, current) {
   if (selectedCard != null && selectedCard !in hand.toCardCodes()) selectedCard = null
   if (phase != "PLAYING" || current != mySeat) selectedCard = null
@@ -207,10 +201,12 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(170.dp),false)
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(170.dp),false)
    // Trick piles: each small back represents one won trick.
-   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.285f)))
-   TrickPile(theirs,Modifier.align(Alignment.CenterStart).offset(x=68.dp,y=92.dp))
-   // Four played cards stay in fixed seats around the centre.
-   for(i in 0 until minOf(visibleTableCount, table.length())){
+   // Separate, labeled trick piles: our team at the player's lower-right,
+   // opponents at the physical left beside the left opponent.
+   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-12).dp,y=(-h*.285f)),"برد تیم شما",false,4)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.CenterLeft).offset(x=68.dp,y=150.dp),"برد حریف",true,2)
+   // All four played cards stay visible in their fixed seats until the host collects the trick.
+   for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
     val seat=p.optInt("seat")
     val relative=(seat-mySeat+4)%4
@@ -267,7 +263,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
      sortedHand.forEachIndexed{index,code->
       val isSelected=selectedCard==code
-      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")&&visibleTableCount>=table.length()){
+      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")){
        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
       },disabled=false)
      }
@@ -330,23 +326,31 @@ private fun DroppingCardFace(code:String,modifier:Modifier=Modifier){
 }
 
 @Composable
-private fun CardBack(modifier:Modifier=Modifier){
- Box(modifier.clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(listOf(Color(0xFF245A91),Color(0xFF102C50))))
-  .border(2.dp,Color(0xFFE8D5A5),RoundedCornerShape(5.dp)).padding(3.dp)
-  .border(1.dp,Color(0xFFB9D0E5),RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
-  Box(Modifier.fillMaxSize().border(1.dp,Color(0xFFE8D5A5),RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
-   Text("✥",color=Color(0xFFFFE6A8),fontSize=22.sp,fontWeight=FontWeight.Black)
+private fun CardBack(modifier:Modifier=Modifier,opponent:Boolean=false){
+ val outer=if(opponent)Color(0xFFFFC1C1) else Color(0xFFE8D5A5)
+ val inner=if(opponent)Color(0xFFFF7777) else Color(0xFFB9D0E5)
+ val gradient=if(opponent)listOf(Color(0xFF8A2635),Color(0xFF45101B)) else listOf(Color(0xFF245A91),Color(0xFF102C50))
+ val symbol=if(opponent)Color(0xFFFFD1D1) else Color(0xFFFFE6A8)
+ Box(modifier.clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(gradient))
+  .border(2.dp,outer,RoundedCornerShape(5.dp)).padding(3.dp)
+  .border(1.dp,inner,RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
+  Box(Modifier.fillMaxSize().border(1.dp,outer,RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
+   Text("✥",color=symbol,fontSize=20.sp,fontWeight=FontWeight.Black)
   }
  }
 }
 
 @Composable
-private fun TrickPile(count:Int,modifier:Modifier){
- val cards=(0 until count.coerceIn(0,13)).toList()
- Column(modifier,verticalArrangement=Arrangement.spacedBy(4.dp)){
-  cards.chunked(4).forEach{row->
-   Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
-    row.forEach{CardBack(Modifier.size(34.dp,48.dp))}
+private fun TrickPile(count:Int,modifier:Modifier,label:String,opponent:Boolean,columns:Int){
+ Column(modifier.clip(RoundedCornerShape(9.dp))
+  .background(if(opponent)Color(0xDD42151E) else Color(0xDD102D25))
+  .border(1.dp,if(opponent)Color(0xFFE98B96) else Gold,RoundedCornerShape(9.dp))
+  .padding(4.dp),horizontalAlignment=Alignment.CenterHorizontally,
+  verticalArrangement=Arrangement.spacedBy(3.dp)){
+  Text("$label: $count",color=if(opponent)Color(0xFFFFC1C1) else Gold,fontSize=9.sp,fontWeight=FontWeight.Black)
+  (0 until count.coerceIn(0,7)).toList().chunked(columns).forEach{row->
+   Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){
+    row.forEach{CardBack(Modifier.size(31.dp,44.dp),opponent)}
    }
   }
  }
