@@ -162,10 +162,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  LaunchedEffect(tableCards) {
   val isExtension = previousTableCards.isNotEmpty() && tableCards.size >= previousTableCards.size && tableCards.take(previousTableCards.size) == previousTableCards
   if (!isExtension) visibleTableCount = 0
+  previousTableCards = tableCards
   var shown = if (isExtension) visibleTableCount.coerceAtMost(tableCards.size) else 0
   if (shown == 0 && tableCards.isNotEmpty()) { visibleTableCount = 1; shown = 1 }
   while (shown < tableCards.size) { delay(1000); shown++; visibleTableCount = shown }
-  previousTableCards = tableCards
  }
  LaunchedEffect(hand.toCardCodes(), phase, current) {
   if (selectedCard != null && selectedCard !in hand.toCardCodes()) selectedCard = null
