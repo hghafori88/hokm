@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -262,25 +264,37 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
    if(hand.length()>0){
     // Always keep the complete hand visible; turn state only controls whether cards can be played.
-    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(142.dp),contentAlignment=Alignment.BottomStart){
+    // Fan the complete hand around the horizontal center: every card remains visible,
+    // with the middle cards slightly higher and the outer cards gently rotated.
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=10.dp).height(160.dp),contentAlignment=Alignment.BottomCenter){
      val cardWidth=60.dp
-     val availableWidth=(w-10.dp-cardWidth).coerceAtLeast(0.dp)
+     val availableWidth=(w-80.dp).coerceAtLeast(0.dp)
      val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
+     val centerIndex=(sortedHand.size-1)/2f
      val leadSuit=table.optJSONObject(0)?.optString("card")?.substringBefore(":")
      val hasLeadSuit=leadSuit!=null&&sortedHand.any{it.substringBefore(":")==leadSuit}
      val canAct=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")
      sortedHand.forEachIndexed{index,code->
+      val distance=index-centerIndex
       val isSelected=selectedCard==code
       val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
       val playable=canAct&&followsSuit
-      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=playable){
-       if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-      },disabled=!playable)
+      val fanRise=-(kotlin.math.abs(distance)*kotlin.math.abs(distance)*0.55f).dp
+      val rotation=distance*2.1f
+      CardFace(code,Modifier
+       .align(Alignment.BottomCenter)
+       .offset(x=step*(index-centerIndex),y=fanRise+if(isSelected)(-20).dp else 0.dp)
+       .zIndex(-kotlin.math.abs(distance))
+       .graphicsLayer{rotationZ=rotation}
+       .width(cardWidth).height(134.dp)
+       .clickable(enabled=playable){
+        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
+       },disabled=!playable)
      }
     }
    }
    TextButton(onClick=onExit,modifier=Modifier.align(Alignment.TopEnd).padding(top=2.dp,end=4.dp)){Text("خروج",color=Color(0xFFFFD99A),fontSize=11.sp)}
-   if(phase=="PLAYING")Text(if(selectedCard!=null)"برای بازی، کارت انتخاب‌شده را دوباره لمس کنید" else "برای انتخاب کارت یک‌بار لمس کنید",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=141.dp),color=Color.White.copy(alpha=.75f),fontSize=9.sp)
+   if(phase=="PLAYING")Text(if(selectedCard!=null)"برای بازی، کارت انتخاب‌شده را دوباره لمس کنید" else "برای انتخاب کارت یک‌بار لمس کنید",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=160.dp),color=Color.White.copy(alpha=.75f),fontSize=9.sp)
   }
  }
 }
