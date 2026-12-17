@@ -171,10 +171,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     val relative=(seat-mySeat+4)%4
     val card=p.optString("card")
     when(relative){
-     0->CardFace(card,Modifier.align(Alignment.Center).offset(y=h*.155f).size(53.dp,78.dp),false)
-     2->CardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(53.dp,78.dp),false)
-     1->CardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(53.dp,78.dp),false)
-     3->CardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(53.dp,78.dp),false)
+     0->CardFace(card,Modifier.align(Alignment.Center).offset(y=h*.155f).size(45.dp,66.dp),false)
+     2->CardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(45.dp,66.dp),false)
+     1->CardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(45.dp,66.dp),false)
+     3->CardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(45.dp,66.dp),false)
     }
    }
    // Turn and trump indicators
@@ -204,11 +204,11 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
    if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
-    Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=3.dp).offset(y=(-8).dp).height(112.dp),horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.Bottom){
-     val slot=w/13
+    Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).offset(y=(-5).dp).height(72.dp),horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.Bottom){
+     val slot=(w-10.dp)/13
      sortedHand.forEach{code->
       Box(Modifier.width(slot).fillMaxHeight(),contentAlignment=Alignment.BottomCenter){
-       CardFace(code,Modifier.width((slot*1.95f).coerceAtMost(58.dp)).height(91.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
+       CardFace(code,Modifier.width((slot*0.96f).coerceAtLeast(15.dp)).height(66.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
       }
      }
     }
@@ -223,12 +223,14 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
 private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:Int,modifier:Modifier,wide:Boolean){
  val active=current==(mySeat+relative)%4
  Row(modifier.clip(RoundedCornerShape(14.dp)).background(if(active)Color(0xE82A6347) else Color(0xD9162822)).border(if(active)2.dp else 1.dp,if(active)Gold else Color.White.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(horizontal=if(wide)12.dp else 6.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
-  if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally){
+  if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=22.sp,lineHeight=22.sp)
    Text(label,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
-   Row(verticalAlignment=Alignment.CenterVertically){if(hakim==(mySeat+relative)%4)Text("◆ حاکم",color=Gold,fontSize=10.sp);if(active)Text("  ● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)}
-  }else Column(horizontalAlignment=Alignment.CenterHorizontally){
+   Row(verticalAlignment=Alignment.CenterVertically){if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=11.sp,fontWeight=FontWeight.Black);if(active)Text("  ● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)}
+  }else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=18.sp,lineHeight=18.sp)
    Text(label,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
-   if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=9.sp)
+   if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black)
    if(active)Text("●",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }
  }
