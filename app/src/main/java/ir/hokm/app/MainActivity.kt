@@ -21,10 +21,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
+import android.widget.ImageView
+import android.graphics.drawable.PictureDrawable
+import com.caverock.androidsvg.SVG
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -305,79 +309,21 @@ private fun suitSymbol(code:String):String=when(code.substringBefore(":").upperc
 
 @Composable
 private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=false){
- val suit=code.substringBefore(":")
- val rank=when(code.substringAfter(":")){
-  "ACE"->"A";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";
-  "TEN"->"10";"NINE"->"9";"EIGHT"->"8";"SEVEN"->"7";"SIX"->"6";
-  "FIVE"->"5";"FOUR"->"4";"THREE"->"3";"TWO"->"2";else->"?"
- }
- val red=suit=="HEARTS"||suit=="DIAMONDS"
- val suitColor=if(red)Color(0xFFB51F2A) else Color(0xFF17191B)
- val ink=if(disabled)Color(0xFF777B78) else suitColor
- val symbol=suitSymbol(suit)
- Box(modifier.clip(RoundedCornerShape(6.dp))
-  .background(Brush.linearGradient(listOf(Color(0xFFFFFFFF),Color(0xFFF7F3E8),Color(0xFFFFFEFA))))
-  .border(1.dp,Color(0xFF8A8170),RoundedCornerShape(6.dp)).padding(2.dp)){
-  Box(Modifier.fillMaxSize().border(0.7.dp,Color(0xFFC9BDA8),RoundedCornerShape(4.dp))){
-   // Traditional index in the upper-left and inverted index in the lower-right.
-   Column(Modifier.align(Alignment.TopStart).padding(start=2.dp,top=2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-4).dp)){
-    Text(rank,fontSize=if(rank=="10")12.sp else 15.sp,lineHeight=15.sp,fontWeight=FontWeight.Black,color=ink)
-    Text(symbol,fontSize=12.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,color=ink)
-   }
-   if(rank=="J"||rank=="Q"||rank=="K"){
-    CourtPortrait(rank,symbol,ink,Modifier.fillMaxWidth().fillMaxHeight(.72f).align(Alignment.Center).padding(horizontal=5.dp,vertical=13.dp))
-   }else if(rank=="A"){
-    Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center){
-     Text(symbol,fontSize=54.sp,lineHeight=58.sp,fontWeight=FontWeight.Black,color=ink)
-     Text("✦",fontSize=13.sp,color=if(disabled)Color.LightGray else Gold.copy(alpha=.9f),modifier=Modifier.align(Alignment.Center))
-    }
-   }else{
-    val pipCount=rank.toIntOrNull()?:1
-    val pipRows=when(pipCount){2->listOf(1,1);3->listOf(1,1,1);4->listOf(2,2);5->listOf(2,1,2);6->listOf(2,2,2);7->listOf(2,1,2,2);8->listOf(2,2,2,2);9->listOf(2,2,1,2,2);10->listOf(2,2,2,2,2);else->listOf(1)}
-    Column(Modifier.fillMaxSize().padding(top=23.dp,bottom=18.dp,start=3.dp,end=3.dp),verticalArrangement=Arrangement.SpaceEvenly){
-     pipRows.forEachIndexed{rowIndex,amount->
-      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly,verticalAlignment=Alignment.CenterVertically){
-       repeat(amount){
-        val flip=(pipCount%2==0&&rowIndex>=pipRows.size/2)||(pipCount%2==1&&rowIndex>pipRows.size/2)
-        Text(symbol,fontSize=if(pipCount>=8)13.sp else 16.sp,lineHeight=17.sp,fontWeight=FontWeight.Bold,color=ink,modifier=if(flip)Modifier else Modifier)
-       }
-      }
-     }
-    }
-   }
-   Column(Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-4).dp)){
-    Text(rank,fontSize=if(rank=="10")12.sp else 15.sp,lineHeight=15.sp,fontWeight=FontWeight.Black,color=ink,modifier=Modifier.graphicsLayer { rotationZ = 180f })
-    Text(symbol,fontSize=12.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,color=ink,modifier=Modifier.graphicsLayer { rotationZ = 180f })
-   }
-   // Fine ornamental corner marks evoke a printed casino deck.
-   Text("✦",modifier=Modifier.align(Alignment.TopEnd).padding(2.dp),fontSize=7.sp,color=Color(0xFFB99A60))
-   Text("✦",modifier=Modifier.align(Alignment.BottomStart).padding(2.dp),fontSize=7.sp,color=Color(0xFFB99A60))
-  }
+ val suit=code.substringBefore(":").lowercase()
+ val rank=code.substringAfter(":").lowercase().let{when(it){"ace"->"ace";"jack"->"jack";"queen"->"queen";"king"->"king";"ten"->"10";else->it}}
+ val asset="cards/${suit}_${rank}_of_${suit}.svg"
+ Box(modifier.clip(RoundedCornerShape(6.dp)).alpha(if(disabled)0.52f else 1f)){
+  RealCardArtwork(asset,Modifier.fillMaxSize())
  }
 }
 
 @Composable
-private fun CourtPortrait(rank:String,symbol:String,ink:Color,modifier:Modifier=Modifier){
- val robe=when(rank){"K"->Color(0xFF243F72);"Q"->Color(0xFF8D2632);else->Color(0xFF28704E)}
- val gold=Color(0xFFB18A43)
- Box(modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFFF3EBDD)).border(1.dp,gold,RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
-  // Double-ended court-card portrait with a crown, face, decorated robe and mirrored medallions.
-  Column(Modifier.fillMaxSize().padding(2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.Center){
-   Text(if(rank=="K")"♛" else if(rank=="Q")"♕" else "♜",fontSize=20.sp,lineHeight=21.sp,color=gold,fontWeight=FontWeight.Black)
-   Box(Modifier.fillMaxWidth(.56f).weight(1f).background(robe,RoundedCornerShape(topStart=12.dp,topEnd=12.dp)),contentAlignment=Alignment.Center){
-    Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
-     Box(Modifier.size(17.dp).background(Color(0xFFE7BD91),RoundedCornerShape(50)).border(1.dp,gold,RoundedCornerShape(50)))
-     Text(symbol,fontSize=17.sp,color=if(ink==Color(0xFF777B78))Color.LightGray else ink,fontWeight=FontWeight.Black)
-     Text("✦",fontSize=10.sp,color=gold)
-    }
-   }
-   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceEvenly){
-    Text("❧",fontSize=10.sp,color=gold);Text(rank,fontSize=11.sp,fontWeight=FontWeight.Black,color=ink);Text("❧",fontSize=10.sp,color=gold)
-   }
-  }
-  Text("✥",modifier=Modifier.align(Alignment.CenterStart),fontSize=8.sp,color=gold)
-  Text("✥",modifier=Modifier.align(Alignment.CenterEnd),fontSize=8.sp,color=gold)
+private fun RealCardArtwork(asset:String,modifier:Modifier=Modifier){
+ val context=LocalContext.current
+ val drawable=remember(asset){
+  runCatching { PictureDrawable(SVG.getFromAsset(context.assets,asset).renderToPicture()) }.getOrNull()
  }
+ AndroidView(modifier=modifier, factory={ctx->ImageView(ctx).apply{scaleType=ImageView.ScaleType.FIT_CENTER}}, update={view->view.setImageDrawable(drawable)})
 }
 
 @Composable
@@ -390,16 +336,8 @@ private fun DroppingCardFace(code:String,modifier:Modifier=Modifier){
 
 @Composable
 private fun CardBack(modifier:Modifier=Modifier,opponent:Boolean=false){
- val outer=if(opponent)Color(0xFFFFC1C1) else Color(0xFFE8D5A5)
- val inner=if(opponent)Color(0xFFFF7777) else Color(0xFFB9D0E5)
- val gradient=if(opponent)listOf(Color(0xFF8A2635),Color(0xFF45101B)) else listOf(Color(0xFF245A91),Color(0xFF102C50))
- val symbol=if(opponent)Color(0xFFFFD1D1) else Color(0xFFFFE6A8)
- Box(modifier.clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(gradient))
-  .border(2.dp,outer,RoundedCornerShape(5.dp)).padding(3.dp)
-  .border(1.dp,inner,RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
-  Box(Modifier.fillMaxSize().border(1.dp,outer,RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
-   Text("✥",color=symbol,fontSize=20.sp,fontWeight=FontWeight.Black)
-  }
+ Box(modifier.clip(RoundedCornerShape(5.dp))){
+  RealCardArtwork("cards/card_back_blue.svg",Modifier.fillMaxSize())
  }
 }
 
