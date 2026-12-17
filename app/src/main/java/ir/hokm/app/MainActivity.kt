@@ -193,18 +193,18 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
   val w=maxWidth;val h=maxHeight
   // Table frame and match information
-  Box(Modifier.fillMaxSize().padding(top=3.dp,start=5.dp,end=5.dp,bottom=5.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))){
+  Box(Modifier.fillMaxSize().padding(top=18.dp,start=5.dp,end=5.dp,bottom=5.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))){
    Column(Modifier.align(Alignment.TopCenter).padding(top=3.dp),horizontalAlignment=Alignment.CenterHorizontally){
     Text("حُکم • دست ${state.optInt("handNumber")}",color=Gold,fontWeight=FontWeight.Bold,fontSize=13.sp)
    }
-   PlayerBadge("یار شما",2,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.TopCenter).offset(y=34.dp),true)
+   PlayerBadge("یار شما",2,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.TopCenter).offset(y=28.dp),true)
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(170.dp),false)
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(170.dp),false)
    // Trick piles: each small back represents one won trick.
    // Separate, labeled trick piles: our team at the player's lower-right,
    // opponents at the physical left beside the left opponent.
    TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-12).dp,y=(-h*.285f)),"برد تیم شما",false,4)
-   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.CenterLeft).offset(x=68.dp,y=150.dp),"برد حریف",true,2)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=72.dp,y=88.dp),"برد حریف",true,4)
    // All four played cards stay visible in their fixed seats until the host collects the trick.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
@@ -350,7 +350,7 @@ private fun TrickPile(count:Int,modifier:Modifier,label:String,opponent:Boolean,
   Text("$label: $count",color=if(opponent)Color(0xFFFFC1C1) else Gold,fontSize=9.sp,fontWeight=FontWeight.Black)
   (0 until count.coerceIn(0,7)).toList().chunked(columns).forEach{row->
    Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){
-    row.forEach{CardBack(Modifier.size(31.dp,44.dp),opponent)}
+    row.forEach{CardBack(Modifier.size(40.dp,56.dp),opponent)}
    }
   }
  }
