@@ -29,14 +29,14 @@ class EngineTest {
     }
 
     @Test fun hakimTeamSevenZeroKotGetsThreePoints() {
-        val score = Scoring.scoreHand(tricksWonByTeam0 = 7, hakimTeam = 0)
+        val score = Scoring.scoreHand(tricksWonByTeam0 = 7, hakimTeam = 0, tricksWonByTeam1 = 0)
         assertEquals(3, score.team0Points)
         assertEquals(0, score.team1Points)
         assertTrue(score.isHakimKot)
     }
 
     @Test fun opponentSevenZeroDoesNotCountAsHakimKot() {
-        val score = Scoring.scoreHand(tricksWonByTeam0 = 0, hakimTeam = 0)
+        val score = Scoring.scoreHand(tricksWonByTeam0 = 0, hakimTeam = 0, tricksWonByTeam1 = 7)
         assertEquals(0, score.team0Points)
         assertEquals(1, score.team1Points)
         assertFalse(score.isHakimKot)
