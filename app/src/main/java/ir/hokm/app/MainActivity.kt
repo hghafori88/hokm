@@ -203,8 +203,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    // Trick piles: each small back represents one won trick.
    // Separate, labeled trick piles: our team at the player's lower-right,
    // opponents at the physical left beside the left opponent.
-   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-37).dp,y=(-h*.26f)+5.dp),"برد تیم شما",false,4)
-   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=35.dp,y=113.dp),"برد حریف",true,4)
+   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.28f)),"برد تیم شما",false,4)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.CenterLeft).offset(x=74.dp),"برد حریف",true,4)
    // All four played cards stay visible in their fixed seats until the host collects the trick.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
@@ -224,7 +224,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     if(phase=="PLAYING")Text(if(current==mySeat)"نوبت شماست" else "نوبت بازیکن ${relativeSeatName(current,mySeat)}",color=Color.White,fontSize=12.sp)
    }
    // Bottom player information and hand
-   PlayerBadge("شما",0,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.BottomCenter).offset(y=(-h*.196f)),true)
+   PlayerBadge("شما",0,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.BottomCenter).offset(y=(-h*.14f)),true)
    if(phase=="SELECT_TRUMP"){
     Box(Modifier.align(Alignment.Center).padding(horizontal=65.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(14.dp)){
      Column(horizontalAlignment=Alignment.CenterHorizontally){
@@ -283,11 +283,11 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
 @Composable
 private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:Int,teamScore:Int,modifier:Modifier,wide:Boolean){
  val active=current==(mySeat+relative)%4
- Row(modifier.clip(RoundedCornerShape(14.dp)).background(if(active)Color(0xE82A6347) else Color(0xD9162822)).border(if(active)2.dp else 1.dp,if(active)Gold else Color.White.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(horizontal=if(wide)12.dp else 6.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
+ Row(modifier.clip(RoundedCornerShape(14.dp)).background(if(active)Color(0xE82A6347) else Color(0xD9162822)).border(if(active)2.dp else 1.dp,if(active)Gold else Color.White.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(horizontal=if(label=="شما")8.dp else if(wide)12.dp else 6.dp,vertical=if(label=="شما")3.dp else 6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
   if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
    Text("$teamScore",color=Gold,fontSize=14.sp,fontWeight=FontWeight.Black,lineHeight=15.sp)
    if(hakim==(mySeat+relative)%4)Text("👑",fontSize=12.sp,lineHeight=13.sp)
-   Text(label,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
+   Text(label,color=Color.White,fontSize=if(label=="شما")9.sp else 12.sp,fontWeight=FontWeight.Bold)
    if(active)Text("● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
    Text("$teamScore",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Black,lineHeight=13.sp)
