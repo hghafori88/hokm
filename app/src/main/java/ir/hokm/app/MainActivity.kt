@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.delay
 
 private val Felt = Color(0xFF0A382C)
 private val FeltLight = Color(0xFF15513D)
@@ -150,6 +151,22 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  val mine=if(mySeat%2==0)tricks0 else tricks1
  val theirs=if(mySeat%2==0)tricks1 else tricks0
  val sortedHand=remember(hand.toCardCodes()){hand.toCardCodes().sortedWith(compareBy<String>{suitOrder(it)}.thenBy{rankOrder(it)})}
+ var selectedCard by remember(mySeat) { mutableStateOf<String?>(null) }
+ val tableCards = remember(table.toCardCodesWithSeats()) { table.toCardCodesWithSeats() }
+ var visibleTableCount by remember { mutableIntStateOf(0) }
+ var previousTableCards by remember { mutableStateOf<List<Pair<Int,String>>>(emptyList()) }
+ LaunchedEffect(tableCards) {
+  val isExtension = previousTableCards.isNotEmpty() && tableCards.size >= previousTableCards.size && tableCards.take(previousTableCards.size) == previousTableCards
+  if (!isExtension) visibleTableCount = 0
+  var shown = if (isExtension) visibleTableCount.coerceAtMost(tableCards.size) else 0
+  if (shown == 0 && tableCards.isNotEmpty()) { visibleTableCount = 1; shown = 1 }
+  while (shown < tableCards.size) { delay(1000); shown++; visibleTableCount = shown }
+  previousTableCards = tableCards
+ }
+ LaunchedEffect(hand.toCardCodes(), phase, current) {
+  if (selectedCard != null && selectedCard !in hand.toCardCodes()) selectedCard = null
+  if (phase != "PLAYING" || current != mySeat) selectedCard = null
+ }
  BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
   val w=maxWidth;val h=maxHeight
   // Table frame and match information
@@ -165,7 +182,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(x=(-82).dp,y=(-h*.285f)), "بردهای تیم شما")
    TrickPile(theirs,Modifier.align(Alignment.CenterEnd).offset(x=(-9).dp), "بردهای حریف", compact=true)
    // Four played cards stay in fixed seats around the centre.
-   for(i in 0 until table.length()){
+   for(i in 0 until minOf(visibleTableCount, table.length())){
     val p=table.optJSONObject(i)?:continue
     val seat=p.optInt("seat")
     val relative=(seat-mySeat+4)%4
@@ -213,14 +230,18 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
     Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(142.dp),contentAlignment=Alignment.BottomStart){
      val cardWidth=60.dp
-     val step=((w-10.dp-cardWidth)/12).coerceAtLeast(0.dp)
+     val availableWidth=(w-10.dp-cardWidth).coerceAtLeast(0.dp)
+     val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
      sortedHand.forEachIndexed{index,code->
-      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
+      val isSelected=selectedCard==code
+      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&visibleTableCount>=table.length()){
+       if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
+      },phase=="PLAYING"&&current!=mySeat)
      }
     }
    }
    TextButton(onClick=onExit,modifier=Modifier.align(Alignment.TopEnd).padding(top=2.dp,end=4.dp)){Text("خروج",color=Color(0xFFFFD99A),fontSize=11.sp)}
-   if(phase=="PLAYING")Text("کارت‌ها بر اساس خال و ارزش مرتب شده‌اند",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=141.dp),color=Color.White.copy(alpha=.65f),fontSize=9.sp)
+   if(phase=="PLAYING")Text(if(selectedCard!=null)"برای بازی، کارت انتخاب‌شده را دوباره لمس کنید" else "برای انتخاب کارت یک‌بار لمس کنید",Modifier.align(Alignment.BottomStart).padding(start=12.dp,bottom=141.dp),color=Color.White.copy(alpha=.75f),fontSize=9.sp)
   }
  }
 }
@@ -230,13 +251,12 @@ private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:I
  val active=current==(mySeat+relative)%4
  Row(modifier.clip(RoundedCornerShape(14.dp)).background(if(active)Color(0xE82A6347) else Color(0xD9162822)).border(if(active)2.dp else 1.dp,if(active)Gold else Color.White.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(horizontal=if(wide)12.dp else 6.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
   if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
-   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=22.sp,lineHeight=22.sp)
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=13.sp,lineHeight=14.sp)
    Text(label,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
-   Row(verticalAlignment=Alignment.CenterVertically){if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=9.sp,fontWeight=FontWeight.Black);if(active)Text("  ● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)}
+   if(active)Text("● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
-   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=18.sp,lineHeight=18.sp)
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=12.sp,lineHeight=13.sp)
    Text(label,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
-   if(hakim==(mySeat+relative)%4)Text("حاکم",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Black)
    if(active)Text("●",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }
  }
@@ -293,6 +313,7 @@ private fun MenuAction(label:String,onClick:()->Unit){
 }
 
 private fun JSONArray.toCardCodes():List<String> = (0 until length()).map{optString(it)}
+private fun JSONArray.toCardCodesWithSeats():List<Pair<Int,String>> = (0 until length()).mapNotNull{index->optJSONObject(index)?.let{it.optInt("seat") to it.optString("card")}}
 private fun suitOrder(code:String)=when(code.substringBefore(":")){"HEARTS"->0;"DIAMONDS"->1;"CLUBS"->2;"SPADES"->3;else->4}
 private fun rankOrder(code:String)=listOf("TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","JACK","QUEEN","KING","ACE").indexOf(code.substringAfter(":")).let{if(it<0)99 else it}
 private fun scoreForTeam(seat:Int,s0:Int,s1:Int)=if(seat%2==0)"$s0 / 7" else "$s1 / 7"
