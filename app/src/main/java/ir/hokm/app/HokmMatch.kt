@@ -59,8 +59,11 @@ class HokmMatch {
   return plays.maxWithOrNull(compareBy<Pair<Int,Card>>{when(it.second.suit){trumpSuit->2;lead->1;else->0}}
    .thenBy{it.second.rank.strength})!!.first
  }
- private fun finishHand(winnerSeat:Int){val team=if(tricks[0]>=7)0 else 1; val pts=if(team==hakimSeat%2&&tricks[team]==7&&tricks[1-team]==0)3 else 1
+ private fun finishHand(winnerSeat:Int){val team=if(tricks[0]>=7)0 else 1; val hakimTeam=hakimSeat%2
+  val pts=if(team==hakimTeam&&tricks[team]==7&&tricks[1-team]==0)3 else 1
   scores[team]+=pts
+  // Seat order is clockwise: +1 is the left-hand seat, so +3 is the right-hand seat.
+  if(team!=hakimTeam)hakimSeat=(hakimSeat+3)%4
   phase=if(scores.any{it>=7})"FINISHED" else "HAND_FINISHED"
  }
  /** Keeps the completed trick visible until the host advances it after the reveal delay. */
