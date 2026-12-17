@@ -13,21 +13,19 @@ class HokmMatch {
   repeat(5){for(s in 0..3) hands[s].add(deck[nextCard++])}; trump=null; tricks[0]=0; tricks[1]=0; phase="SELECT_TRUMP"; currentSeat=hakimSeat }
  fun chooseTrump(seat:Int,suit:Suit):Boolean { if(phase!="SELECT_TRUMP"||seat!=hakimSeat)return false; trump=suit
   repeat(8){for(s in 0..3)hands[s].add(deck[nextCard++])}; phase="PLAYING"; currentSeat=hakimSeat; return true }
- fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat)return false
-  if(trickComplete){table.clear();trickComplete=false}
+ fun playCard(seat:Int,card:Card):Boolean { if(phase!="PLAYING"||seat!=currentSeat||trickComplete)return false
   if(table.any{it.first==seat})return false
   val hand=hands[seat]; if(card !in hand)return false; val lead=table.firstOrNull()?.second?.suit
   if(lead!=null&&card.suit!=lead&&hand.any{it.suit==lead})return false
   hand.remove(card); table.add(seat to card)
   if(table.size==4){val winner=trickWinner(table); tricks[winner%2]++; currentSeat=winner; trickComplete=true
-   if(tricks.sum()==13)finishHand(winner)
+   if(tricks[winner%2]>=7)finishHand(winner)
   }else currentSeat=(seat+1)%4
   return true
  }
  /** Plays one rule-legal move for a bot seat. */
  fun playBotTurn(seat:Int):Boolean {
-  if(phase!="PLAYING"||seat!=currentSeat||seat==0)return false
-  if(trickComplete){table.clear();trickComplete=false}
+  if(phase!="PLAYING"||seat!=currentSeat||seat==0||trickComplete)return false
   val hand=hands[seat]; if(hand.isEmpty())return false
   val lead=table.firstOrNull()?.second?.suit
   val legal=if(lead==null)hand.toList() else hand.filter{it.suit==lead}.ifEmpty{hand.toList()}
@@ -61,13 +59,26 @@ class HokmMatch {
   return plays.maxWithOrNull(compareBy<Pair<Int,Card>>{when(it.second.suit){trumpSuit->2;lead->1;else->0}}
    .thenBy{it.second.rank.strength})!!.first
  }
- private fun finishHand(lastWinner:Int){val team=if(tricks[0]>=7)0 else 1; val pts=if(team==hakimSeat%2&&tricks[team]==13)3 else 1
+ private fun finishHand(winnerSeat:Int){val team=if(tricks[0]>=7)0 else 1; val pts=if(team==hakimSeat%2&&tricks[team]==7&&tricks[1-team]==0)3 else 1
   scores[team]+=pts
-  if(scores.any{it>=7})phase="FINISHED" else {hakimSeat=lastWinner; handNumber++; dealFirstFive()}
+  phase=if(scores.any{it>=7})"FINISHED" else "HAND_FINISHED"
+ }
+ /** Keeps the completed trick visible until the host advances it after the reveal delay. */
+ fun advanceAfterTrick():Boolean {
+  if(phase!="PLAYING"||!trickComplete)return false
+  table.clear();trickComplete=false
+  return true
+ }
+ /** Starts the next hand with the same hakim, who selects trump again. */
+ fun startNextHand():Boolean {
+  if(phase!="HAND_FINISHED")return false
+  handNumber++
+  dealFirstFive()
+  return true
  }
  fun snapshotFor(seat:Int):JSONObject {val o=JSONObject().put("type","STATE").put("phase",phase).put("seat",seat).put("hakimSeat",hakimSeat)
   .put("currentSeat",currentSeat).put("trump",trump?.name?:"").put("handNumber",handNumber).put("score0",scores[0]).put("score1",scores[1])
-  .put("tricks0",tricks[0]).put("tricks1",tricks[1])
+  .put("tricks0",tricks[0]).put("tricks1",tricks[1]).put("trickComplete",trickComplete)
   val h=JSONArray(); hands[seat].forEach{h.put(cardCode(it))}; o.put("hand",h)
   val t=JSONArray(); table.forEach{(s,c)->t.put(JSONObject().put("seat",s).put("card",cardCode(c)))}; return o.put("table",t)
  }
