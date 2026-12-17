@@ -162,8 +162,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(190.dp),false)
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(190.dp),false)
    // Trick piles: each small back represents one won trick.
-   TrickPile(mine,Modifier.align(Alignment.BottomStart).offset(x=12.dp,y=(-h*.265f)), "بردهای تیم شما")
-   TrickPile(theirs,Modifier.align(Alignment.TopCenter).offset(y=92.dp), "بردهای حریف", compact=true)
+   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(x=(-82).dp,y=(-h*.285f)), "بردهای تیم شما")
+   TrickPile(theirs,Modifier.align(Alignment.CenterEnd).offset(x=(-9).dp), "بردهای حریف", compact=true)
    // Four played cards stay in fixed seats around the centre.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
@@ -171,10 +171,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     val relative=(seat-mySeat+4)%4
     val card=p.optString("card")
     when(relative){
-     0->CardFace(card,Modifier.align(Alignment.Center).offset(y=h*.155f).size(45.dp,66.dp),false)
-     2->CardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(45.dp,66.dp),false)
-     1->CardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(45.dp,66.dp),false)
-     3->CardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(45.dp,66.dp),false)
+     0->CardFace(card,Modifier.align(Alignment.Center).offset(y=h*.115f).size(48.dp,70.dp),false)
+     2->CardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(48.dp,70.dp),false)
+     1->CardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(48.dp,70.dp),false)
+     3->CardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(48.dp,70.dp),false)
     }
    }
    // Turn and trump indicators
@@ -192,7 +192,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
        listOf(ir.hokm.engine.Suit.HEARTS,ir.hokm.engine.Suit.DIAMONDS,ir.hokm.engine.Suit.CLUBS,ir.hokm.engine.Suit.SPADES).forEach{s->
         val red=s==ir.hokm.engine.Suit.HEARTS||s==ir.hokm.engine.Suit.DIAMONDS
         Surface(onClick={onTrump(s)},shape=RoundedCornerShape(12.dp),color=Color(0xFF315B47),border=androidx.compose.foundation.BorderStroke(1.dp,Gold),modifier=Modifier.size(58.dp)){
-         Box(contentAlignment=Alignment.Center){Text(suitSymbol(s.name),fontSize=34.sp,fontWeight=FontWeight.Black,color=if(red)Color(0xFFFF6464) else Color.White)}
+         Box(contentAlignment=Alignment.Center){Text(suitSymbol(s.name),fontSize=when(s){ir.hokm.engine.Suit.CLUBS->46.sp;ir.hokm.engine.Suit.DIAMONDS->40.sp;else->42.sp},lineHeight=48.sp,fontWeight=FontWeight.Black,color=if(red)Color(0xFFFF6464) else Color.White)}
         }
        }
       }
@@ -207,11 +207,11 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
    if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
-    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(98.dp),contentAlignment=Alignment.BottomStart){
-     val cardWidth=48.dp
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(120.dp),contentAlignment=Alignment.BottomStart){
+     val cardWidth=60.dp
      val step=((w-10.dp-cardWidth)/12).coerceAtLeast(0.dp)
      sortedHand.forEachIndexed{index,code->
-      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(90.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
+      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(112.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
      }
     }
    }
@@ -256,11 +256,7 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
    Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
    Text(suitSymbol(suit),fontSize=12.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,color=ink)
   }
-  Text(suitSymbol(suit),modifier=Modifier.align(Alignment.Center),fontSize=31.sp,lineHeight=34.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
-  Column(Modifier.align(Alignment.BottomEnd),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-3).dp)){
-   Text(suitSymbol(suit),fontSize=12.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,color=ink)
-   Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
-  }
+  Text(suitSymbol(suit),modifier=Modifier.align(Alignment.CenterStart).padding(start=1.dp),fontSize=34.sp,lineHeight=37.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
  }
 }
 
