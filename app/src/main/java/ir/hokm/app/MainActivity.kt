@@ -292,7 +292,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
        .width(cardWidth).height(134.dp)
        .clickable(enabled=playable){
         if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-       },disabled=false)
+       },disabled=canAct&&!followsSuit)
      }
     }
    }
