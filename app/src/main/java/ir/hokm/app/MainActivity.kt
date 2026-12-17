@@ -162,7 +162,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(190.dp),false)
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(190.dp),false)
    // Trick piles: each small back represents one won trick.
-   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.285f)), "بردهای تیم شما")
+   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(x=(-82).dp,y=(-h*.285f)), "بردهای تیم شما")
    TrickPile(theirs,Modifier.align(Alignment.CenterEnd).offset(x=(-9).dp), "بردهای حریف", compact=true)
    // Four played cards stay in fixed seats around the centre.
    for(i in 0 until table.length()){
@@ -256,7 +256,7 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
    Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
    Text(suitSymbol(suit),fontSize=12.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,color=ink)
   }
-  Text(suitSymbol(suit),modifier=Modifier.align(Alignment.CenterStart).padding(start=12.dp),fontSize=39.sp,lineHeight=42.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
+  Text(suitSymbol(suit),modifier=Modifier.align(Alignment.CenterStart).padding(start=1.dp),fontSize=34.sp,lineHeight=37.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
  }
 }
 
