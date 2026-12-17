@@ -62,6 +62,7 @@ private fun HokmApp(){
  var soloMode by remember { mutableStateOf(false) }
  var transitionScheduled by remember { mutableStateOf(false) }
  val scope = rememberCoroutineScope()
+ var resumeBots: (() -> Unit)? = null
  val permissionLauncher= rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ result ->
   if(result.values.all{it}) pendingAction?.invoke() else info="برای اتصال محلی باید مجوزهای دستگاه تأیید شوند."
   pendingAction=null
@@ -88,12 +89,13 @@ private fun HokmApp(){
     val active=match
     if(active!=null){
      val latest=active.snapshotFor(0)
-     if(latest.optBoolean("trickComplete"))active.advanceAfterTrick()
-     else if(latest.optString("phase")=="HAND_FINISHED")active.startNextHand()
+     val latestPhase=latest.optString("phase")
+     if(latestPhase=="PLAYING"&&latest.optBoolean("trickComplete"))active.advanceAfterTrick()
+     else if(latestPhase=="HAND_FINISHED")active.startNextHand()
     }
     transitionScheduled=false
     publish()
-    advanceBots()
+    resumeBots?.invoke()
    }
   }
  }
@@ -113,6 +115,7 @@ private fun HokmApp(){
    publish()
   }
  }
+ resumeBots = { advanceBots() }
  SideEffect {
   manager.onChanged={refresh++}
   manager.onMessage={endpoint,msg->
