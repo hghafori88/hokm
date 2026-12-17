@@ -28,11 +28,18 @@ class EngineTest {
         assertEquals(players[1], TrickEvaluator.evaluate(plays, Suit.CLUBS).winner)
     }
 
-    @Test fun hakimTeamSweepGetsThreePoints() {
-        val score = Scoring.scoreHand(tricksWonByTeam0 = 13, hakimTeam = 0)
+    @Test fun hakimTeamSevenZeroKotGetsThreePoints() {
+        val score = Scoring.scoreHand(tricksWonByTeam0 = 7, hakimTeam = 0)
         assertEquals(3, score.team0Points)
         assertEquals(0, score.team1Points)
         assertTrue(score.isHakimKot)
+    }
+
+    @Test fun opponentSevenZeroDoesNotCountAsHakimKot() {
+        val score = Scoring.scoreHand(tricksWonByTeam0 = 0, hakimTeam = 0)
+        assertEquals(0, score.team0Points)
+        assertEquals(1, score.team1Points)
+        assertFalse(score.isHakimKot)
     }
 
     @Test fun ordinarySevenTrickWinGetsOnePoint() {

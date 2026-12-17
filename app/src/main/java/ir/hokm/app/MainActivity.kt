@@ -60,7 +60,9 @@ private fun HokmApp(){
  var info by remember { mutableStateOf("برای شروع، میز بسازید یا به میز نزدیک بپیوندید.") }
  var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
  var soloMode by remember { mutableStateOf(false) }
+ var transitionScheduled by remember { mutableStateOf(false) }
  val scope = rememberCoroutineScope()
+ var resumeBots: (() -> Unit)? = null
  val permissionLauncher= rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ result ->
   if(result.values.all{it}) pendingAction?.invoke() else info="برای اتصال محلی باید مجوزهای دستگاه تأیید شوند."
   pendingAction=null
@@ -75,8 +77,27 @@ private fun HokmApp(){
  }
  fun publish(){
   val m=match?:return
-  gameState=m.snapshotFor(0)
+  val snapshot=m.snapshotFor(0)
+  gameState=snapshot
   seats.forEach{(endpoint,seat)->manager.send(endpoint,m.snapshotFor(seat))}
+  val completedHand=snapshot.optString("phase")=="HAND_FINISHED"
+  val completedTrick=snapshot.optBoolean("trickComplete")&&snapshot.optString("phase")=="PLAYING"
+  if((completedTrick||completedHand)&&!transitionScheduled){
+   transitionScheduled=true
+   scope.launch {
+    delay(if(completedTrick)1800 else 2400)
+    val active=match
+    if(active!=null){
+     val latest=active.snapshotFor(0)
+     val latestPhase=latest.optString("phase")
+     if(latestPhase=="PLAYING"&&latest.optBoolean("trickComplete"))active.advanceAfterTrick()
+     else if(latestPhase=="HAND_FINISHED")active.startNextHand()
+    }
+    transitionScheduled=false
+    publish()
+    resumeBots?.invoke()
+   }
+  }
  }
  fun advanceBots(){
   if(!soloMode)return
@@ -94,6 +115,7 @@ private fun HokmApp(){
    publish()
   }
  }
+ resumeBots = { advanceBots() }
  SideEffect {
   manager.onChanged={refresh++}
   manager.onMessage={endpoint,msg->
@@ -185,7 +207,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(170.dp),false)
    // Trick piles: each small back represents one won trick.
    TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.285f)))
-   TrickPile(theirs,Modifier.align(Alignment.TopCenter).offset(y=h*.145f))
+   TrickPile(theirs,Modifier.align(Alignment.CenterStart).offset(x=68.dp,y=92.dp))
    // Four played cards stay in fixed seats around the centre.
    for(i in 0 until minOf(visibleTableCount, table.length())){
     val p=table.optJSONObject(i)?:continue
@@ -193,10 +215,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     val relative=(seat-mySeat+4)%4
     val card=p.optString("card")
     when(relative){
-     0->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=h*.115f).size(48.dp,70.dp))
-     2->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(48.dp,70.dp))
-     1->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(48.dp,70.dp))
-     3->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(48.dp,70.dp))
+     0->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=h*.115f).size(58.dp,84.dp))
+     2->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(58.dp,84.dp))
+     1->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(58.dp,84.dp))
+     3->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(58.dp,84.dp))
     }
    }
    // Turn and trump indicators
@@ -224,6 +246,11 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
       }
      }
     }
+   }else if(phase=="HAND_FINISHED"){
+    Column(Modifier.align(Alignment.Center).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally){
+     Text("این دست تمام شد",color=Gold,fontSize=18.sp,fontWeight=FontWeight.Black)
+     Text("حاکم فعلی برای دست بعد باقی می‌ماند",color=Color.White,fontSize=11.sp)
+    }
    }else if(phase=="FINISHED"){
     Column(Modifier.align(Alignment.Center).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
      Text("مسابقه تمام شد",color=Gold,fontSize=22.sp,fontWeight=FontWeight.Black)
@@ -239,7 +266,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
      sortedHand.forEachIndexed{index,code->
       val isSelected=selectedCard==code
-      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&visibleTableCount>=table.length()){
+      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")&&visibleTableCount>=table.length()){
        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
       },disabled=false)
      }
@@ -303,17 +330,23 @@ private fun DroppingCardFace(code:String,modifier:Modifier=Modifier){
 
 @Composable
 private fun CardBack(modifier:Modifier=Modifier){
- Box(modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFF173B66)).border(1.dp,Color(0xFFE5D7B5),RoundedCornerShape(3.dp)).padding(2.dp)
-  .border(1.dp,Color(0xFFB9C9D8),RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
-  Text("✥",color=Color(0xFFE8D6A9),fontSize=11.sp,fontWeight=FontWeight.Black)
+ Box(modifier.clip(RoundedCornerShape(5.dp)).background(Brush.linearGradient(listOf(Color(0xFF245A91),Color(0xFF102C50))))
+  .border(2.dp,Color(0xFFE8D5A5),RoundedCornerShape(5.dp)).padding(3.dp)
+  .border(1.dp,Color(0xFFB9D0E5),RoundedCornerShape(3.dp)),contentAlignment=Alignment.Center){
+  Box(Modifier.fillMaxSize().border(1.dp,Color(0xFFE8D5A5),RoundedCornerShape(2.dp)),contentAlignment=Alignment.Center){
+   Text("✥",color=Color(0xFFFFE6A8),fontSize=22.sp,fontWeight=FontWeight.Black)
+  }
  }
 }
 
 @Composable
 private fun TrickPile(count:Int,modifier:Modifier){
- Row(modifier, horizontalArrangement=Arrangement.spacedBy((-12).dp),verticalAlignment=Alignment.CenterVertically){
-  repeat(count.coerceIn(0,13)){
-   CardBack(Modifier.size(23.dp,32.dp))
+ val cards=(0 until count.coerceIn(0,13)).toList()
+ Column(modifier,verticalArrangement=Arrangement.spacedBy(4.dp)){
+  cards.chunked(4).forEach{row->
+   Row(horizontalArrangement=Arrangement.spacedBy(4.dp)){
+    row.forEach{CardBack(Modifier.size(34.dp,48.dp))}
+   }
   }
  }
 }

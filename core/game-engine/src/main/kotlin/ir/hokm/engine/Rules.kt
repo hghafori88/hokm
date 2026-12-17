@@ -52,7 +52,7 @@ object Scoring {
         require(hakimTeam in 0..1)
         val tricks = intArrayOf(tricksWonByTeam0, 13 - tricksWonByTeam0)
         val winningTeam = if (tricks[0] >= 7) 0 else 1
-        val hakimKot = winningTeam == hakimTeam && tricks[winningTeam] == 13
+        val hakimKot = winningTeam == hakimTeam && tricks[winningTeam] == 7 && tricks[1 - winningTeam] == 0
         val points = if (hakimKot) rules.hakimKotPoints else 1
         return HandScore(if (winningTeam == 0) points else 0, if (winningTeam == 1) points else 0, winningTeam, hakimKot)
     }
