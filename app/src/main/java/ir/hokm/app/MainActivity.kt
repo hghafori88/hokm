@@ -75,6 +75,7 @@ private fun HokmApp(){
   val missing=p.filter{ContextCompat.checkSelfPermission(context,it)!=android.content.pm.PackageManager.PERMISSION_GRANTED}
   if(missing.isEmpty())action() else {pendingAction=action;permissionLauncher.launch(missing.toTypedArray())}
  }
+ // Host owns timed reveal/clear transitions for completed tricks and completed hands.
  fun publish(){
   val m=match?:return
   val snapshot=m.snapshotFor(0)
