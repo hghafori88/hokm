@@ -150,7 +150,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  val mine=if(mySeat%2==0)tricks0 else tricks1
  val theirs=if(mySeat%2==0)tricks1 else tricks0
  val sortedHand=remember(hand.toCardCodes()){hand.toCardCodes().sortedWith(compareBy<String>{suitOrder(it)}.thenBy{rankOrder(it)})}
- BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
+ BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
   val w=maxWidth;val h=maxHeight
   // Table frame and match information
   Box(Modifier.fillMaxSize().padding(7.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))){
@@ -188,9 +188,12 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     Box(Modifier.align(Alignment.Center).padding(horizontal=65.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(14.dp)){
      Column(horizontalAlignment=Alignment.CenterHorizontally){
       Text(if(mySeat==hakim)"۵ کارت اول شما؛ خال حکم را انتخاب کنید" else "منتظر انتخاب حکم توسط حاکم...",color=Gold,textAlign=TextAlign.Center,fontWeight=FontWeight.Bold)
-      if(mySeat==hakim)Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){
+      if(mySeat==hakim)Row(horizontalArrangement=Arrangement.spacedBy(9.dp),verticalAlignment=Alignment.CenterVertically){
        listOf(ir.hokm.engine.Suit.HEARTS,ir.hokm.engine.Suit.DIAMONDS,ir.hokm.engine.Suit.CLUBS,ir.hokm.engine.Suit.SPADES).forEach{s->
-        Button(onClick={onTrump(s)},contentPadding=PaddingValues(horizontal=8.dp,vertical=5.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF315B47))){Text(HokmMatch.suitFa(s.name),fontSize=12.sp)}
+        val red=s==ir.hokm.engine.Suit.HEARTS||s==ir.hokm.engine.Suit.DIAMONDS
+        Surface(onClick={onTrump(s)},shape=RoundedCornerShape(12.dp),color=Color(0xFF315B47),border=androidx.compose.foundation.BorderStroke(1.dp,Gold),modifier=Modifier.size(58.dp)){
+         Box(contentAlignment=Alignment.Center){Text(suitSymbol(s.name),fontSize=34.sp,fontWeight=FontWeight.Black,color=if(red)Color(0xFFFF6464) else Color.White)}
+        }
        }
       }
      }
@@ -204,12 +207,11 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }
    if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
     // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
-    Row(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).offset(y=(-5).dp).height(72.dp),horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.Bottom){
-     val slot=(w-10.dp)/13
-     sortedHand.forEach{code->
-      Box(Modifier.width(slot).fillMaxHeight(),contentAlignment=Alignment.BottomCenter){
-       CardFace(code,Modifier.width((slot*0.96f).coerceAtLeast(15.dp)).height(66.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
-      }
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(98.dp),contentAlignment=Alignment.BottomStart){
+     val cardWidth=48.dp
+     val step=((w-10.dp-cardWidth)/12).coerceAtLeast(0.dp)
+     sortedHand.forEachIndexed{index,code->
+      CardFace(code,Modifier.offset(x=step*index).width(cardWidth).height(90.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat){if(phase=="PLAYING"&&current==mySeat)onPlay(code)},phase=="PLAYING"&&current!=mySeat)
      }
     }
    }
@@ -236,19 +238,29 @@ private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:I
  }
 }
 
-private fun cardGlyph(code:String):String {
- val suitBase=when(code.substringBefore(":")){"SPADES"->0x1F0A0;"HEARTS"->0x1F0B0;"DIAMONDS"->0x1F0C0;"CLUBS"->0x1F0D0;else->0x1F0A0}
- val rankOffset=when(code.substringAfter(":")){"ACE"->1;"TWO"->2;"THREE"->3;"FOUR"->4;"FIVE"->5;"SIX"->6;"SEVEN"->7;"EIGHT"->8;"NINE"->9;"TEN"->10;"JACK"->11;"QUEEN"->13;"KING"->14;else->1}
- return String(Character.toChars(suitBase+rankOffset))
+private fun suitSymbol(code:String):String=when(code.substringBefore(":").uppercase()){
+ "SPADES"->"♠";"HEARTS"->"♥";"DIAMONDS"->"♦";"CLUBS"->"♣";else->"♠"
 }
 
 @Composable
 private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=false){
- Box(modifier.clip(RoundedCornerShape(5.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
-  .border(1.dp,Color(0xFF77736A),RoundedCornerShape(5.dp)),contentAlignment=Alignment.Center){
-  Text(cardGlyph(code),fontSize=31.sp,lineHeight=34.sp,textAlign=TextAlign.Center,
-   color=if(disabled)Color(0xFF77736A) else Color.Unspecified,
-   modifier=Modifier.fillMaxSize().padding(0.dp))
+ val suit=code.substringBefore(":")
+ val rank=when(code.substringAfter(":")){
+  "ACE"->"A";"JACK"->"J";"QUEEN"->"Q";"KING"->"K";"TEN"->"10";else->code.substringAfter(":").take(2)
+ }
+ val red=suit=="HEARTS"||suit=="DIAMONDS"
+ val ink=if(disabled)Color(0xFF777777) else if(red)Color(0xFFC62828) else Color(0xFF171B20)
+ Box(modifier.clip(RoundedCornerShape(7.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
+  .border(1.dp,Color(0xFF77736A),RoundedCornerShape(7.dp)).padding(3.dp)){
+  Column(Modifier.align(Alignment.TopStart),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-3).dp)){
+   Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
+   Text(suitSymbol(suit),fontSize=12.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,color=ink)
+  }
+  Text(suitSymbol(suit),modifier=Modifier.align(Alignment.Center),fontSize=31.sp,lineHeight=34.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
+  Column(Modifier.align(Alignment.BottomEnd),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-3).dp)){
+   Text(suitSymbol(suit),fontSize=12.sp,lineHeight=13.sp,fontWeight=FontWeight.Bold,color=ink)
+   Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
+  }
  }
 }
 
