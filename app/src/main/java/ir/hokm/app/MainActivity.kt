@@ -22,7 +22,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -265,8 +264,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    if(hand.length()>0){
     // The local seat's hand is rendered in every phase (five cards for trump selection,
     // then the remaining cards until the hand ends); turn state only controls clickability.
-    // Fan the complete hand around the horizontal center: every card remains visible,
-    // with the middle cards slightly higher and the outer cards gently rotated.
+    // Straight, level row: no fan, no rotation, and no vertical staggering.
+    // Cards overlap evenly so all 13 fit inside the screen width.
     Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(160.dp),contentAlignment=Alignment.BottomCenter){
      val cardWidth=60.dp
      val availableWidth=(w-70.dp).coerceAtLeast(0.dp)
@@ -276,19 +275,12 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      val hasLeadSuit=leadSuit!=null&&sortedHand.any{it.substringBefore(":")==leadSuit}
      val canAct=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")
      sortedHand.forEachIndexed{index,code->
-      val distance=index-centerIndex
-      val isSelected=selectedCard==code
       val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
       val playable=canAct&&followsSuit
-      // Upward fan: the center cards rise; the outer cards stay lower.
-      val normalizedDistance=if(centerIndex==0f)0f else (kotlin.math.abs(distance)/centerIndex).coerceIn(0f,1f)
-      val fanRise=(-(1f-normalizedDistance)*24f).dp
-      val rotation=distance*1.35f
       CardFace(code,Modifier
        .align(Alignment.BottomCenter)
-       .offset(x=step*(index-centerIndex),y=fanRise+if(isSelected)(-20).dp else 0.dp)
+       .offset(x=step*(index-centerIndex))
        .zIndex(index.toFloat())
-       .graphicsLayer{rotationZ=rotation}
        .width(cardWidth).height(134.dp)
        .clickable(enabled=playable){
         if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
