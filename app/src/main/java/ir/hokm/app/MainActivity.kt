@@ -311,8 +311,8 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
   "FIVE"->"5";"FOUR"->"4";"THREE"->"3";"TWO"->"2";else->"?"
  }
  val red=suit=="HEARTS"||suit=="DIAMONDS"
- val ink=if(disabled)Color(0xFF777777) else if(red)Color(0xFFC62828) else Color(0xFF171B20)
- Box(modifier.clip(RoundedCornerShape(7.dp)).background(if(disabled)Color(0xFFE7E5DC) else Color(0xFFFFFEFA))
+ val ink=if(disabled)Color(0xFF626A64) else if(red)Color(0xFFC62828) else Color(0xFF171B20)
+ Box(modifier.clip(RoundedCornerShape(7.dp)).background(if(disabled)Color(0xFFB8BDB8) else Color(0xFFFFFEFA))
   .border(1.dp,Color(0xFF77736A),RoundedCornerShape(7.dp)).padding(3.dp)){
   Column(Modifier.align(Alignment.TopStart),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-3).dp)){
    Text(rank,fontSize=15.sp,lineHeight=16.sp,fontWeight=FontWeight.Black,color=ink)
