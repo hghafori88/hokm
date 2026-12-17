@@ -193,7 +193,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
   val w=maxWidth;val h=maxHeight
   // Table frame and match information
-  Box(Modifier.fillMaxSize().padding(top=18.dp,start=5.dp,end=5.dp,bottom=5.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))){
+  Box(Modifier.fillMaxSize().padding(top=48.dp,start=5.dp,end=5.dp,bottom=5.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))){
    Column(Modifier.align(Alignment.TopCenter).padding(top=3.dp),horizontalAlignment=Alignment.CenterHorizontally){
     Text("حُکم • دست ${state.optInt("handNumber")}",color=Gold,fontWeight=FontWeight.Bold,fontSize=13.sp)
    }
@@ -203,8 +203,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    // Trick piles: each small back represents one won trick.
    // Separate, labeled trick piles: our team at the player's lower-right,
    // opponents at the physical left beside the left opponent.
-   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-12).dp,y=(-h*.285f)),"برد تیم شما",false,4)
-   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=72.dp,y=88.dp),"برد حریف",true,4)
+   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-12).dp,y=(-h*.26f)),"برد تیم شما",false,4)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=10.dp,y=88.dp),"برد حریف",true,4)
    // All four played cards stay visible in their fixed seats until the host collects the trick.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
@@ -261,11 +261,16 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      val cardWidth=60.dp
      val availableWidth=(w-10.dp-cardWidth).coerceAtLeast(0.dp)
      val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
+     val leadSuit=table.optJSONObject(0)?.optString("card")?.substringBefore(":")
+     val hasLeadSuit=leadSuit!=null&&sortedHand.any{it.substringBefore(":")==leadSuit}
+     val canAct=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")
      sortedHand.forEachIndexed{index,code->
       val isSelected=selectedCard==code
-      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")){
+      val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
+      val playable=canAct&&followsSuit
+      CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=playable){
        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-      },disabled=false)
+      },disabled=!playable)
      }
     }
    }
@@ -350,7 +355,7 @@ private fun TrickPile(count:Int,modifier:Modifier,label:String,opponent:Boolean,
   Text("$label: $count",color=if(opponent)Color(0xFFFFC1C1) else Gold,fontSize=9.sp,fontWeight=FontWeight.Black)
   (0 until count.coerceIn(0,7)).toList().chunked(columns).forEach{row->
    Row(horizontalArrangement=Arrangement.spacedBy(3.dp)){
-    row.forEach{CardBack(Modifier.size(40.dp,56.dp),opponent)}
+    row.forEach{CardBack(Modifier.size(25.dp,35.dp),opponent)}
    }
   }
  }
