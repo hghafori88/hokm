@@ -327,5 +327,6 @@ private fun JSONArray.toCardCodes():List<String> = (0 until length()).map{optStr
 private fun JSONArray.toCardCodesWithSeats():List<Pair<Int,String>> = (0 until length()).mapNotNull{index->optJSONObject(index)?.let{it.optInt("seat") to it.optString("card")}}
 private fun suitOrder(code:String)=when(code.substringBefore(":")){"HEARTS"->0;"DIAMONDS"->1;"CLUBS"->2;"SPADES"->3;else->4}
 private fun rankOrder(code:String)=listOf("TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT","NINE","TEN","JACK","QUEEN","KING","ACE").indexOf(code.substringAfter(":")).let{if(it<0)99 else it}
+private fun scoreForTeamNumber(seat:Int,s0:Int,s1:Int)=if(seat%2==0)s0 else s1
 private fun scoreForTeam(seat:Int,s0:Int,s1:Int)=if(seat%2==0)"$s0 / 7" else "$s1 / 7"
 private fun relativeSeatName(seat:Int,mySeat:Int)=when((seat-mySeat+4)%4){0->"شما";1->"چپ";2->"یار";else->"راست"}
