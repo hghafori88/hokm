@@ -47,10 +47,17 @@ data class HandScore(val team0Points: Int, val team1Points: Int, val winningTeam
 
 object Scoring {
     /** A sweep by the hakim's team earns 3 points; every other hand winner earns 1. */
-    fun scoreHand(tricksWonByTeam0: Int, hakimTeam: Int, rules: HokmRules = HokmRules()): HandScore {
+    fun scoreHand(
+        tricksWonByTeam0: Int,
+        hakimTeam: Int,
+        rules: HokmRules = HokmRules(),
+        tricksWonByTeam1: Int = 13 - tricksWonByTeam0
+    ): HandScore {
         require(tricksWonByTeam0 in 0..13)
+        require(tricksWonByTeam1 in 0..13)
+        require(maxOf(tricksWonByTeam0, tricksWonByTeam1) >= 7) { "A hand is decided when a team reaches seven tricks." }
         require(hakimTeam in 0..1)
-        val tricks = intArrayOf(tricksWonByTeam0, 13 - tricksWonByTeam0)
+        val tricks = intArrayOf(tricksWonByTeam0, tricksWonByTeam1)
         val winningTeam = if (tricks[0] >= 7) 0 else 1
         val hakimKot = winningTeam == hakimTeam && tricks[winningTeam] == 7 && tricks[1 - winningTeam] == 0
         val points = if (hakimKot) rules.hakimKotPoints else 1
