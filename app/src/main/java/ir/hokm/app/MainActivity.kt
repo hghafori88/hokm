@@ -262,29 +262,24 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     }
    }
    if(hand.length()>0){
-    // The local seat's hand is rendered in every phase (five cards for trump selection,
-    // then the remaining cards until the hand ends); turn state only controls clickability.
-    // Straight, level row: no fan, no rotation, and no vertical staggering.
-    // Cards overlap evenly so all 13 fit inside the screen width.
-    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(160.dp),contentAlignment=Alignment.BottomCenter){
-     val cardWidth=60.dp
-     val availableWidth=(w-70.dp).coerceAtLeast(0.dp)
-     val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
-     val centerIndex=(sortedHand.size-1)/2f
+    // Every card gets its own equal-width slot in one straight row.
+    // No fan, no rotation, and critically no overlap between adjacent cards.
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=4.dp).height(76.dp),contentAlignment=Alignment.BottomCenter){
      val leadSuit=table.optJSONObject(0)?.optString("card")?.substringBefore(":")
      val hasLeadSuit=leadSuit!=null&&sortedHand.any{it.substringBefore(":")==leadSuit}
      val canAct=phase=="PLAYING"&&current==mySeat&&!state.optBoolean("trickComplete")
-     sortedHand.forEachIndexed{index,code->
-      val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
-      val playable=canAct&&followsSuit
-      CardFace(code,Modifier
-       .align(Alignment.BottomCenter)
-       .offset(x=step*(index-centerIndex))
-       .zIndex(index.toFloat())
-       .width(cardWidth).height(134.dp)
-       .clickable(enabled=playable){
-        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-       },disabled=canAct&&!followsSuit)
+     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr){
+      Row(Modifier.fillMaxWidth().height(70.dp),horizontalArrangement=Arrangement.spacedBy(0.dp),verticalAlignment=Alignment.Bottom){
+       sortedHand.forEach{code->
+        val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
+        val playable=canAct&&followsSuit
+        Box(Modifier.weight(1f).fillMaxHeight().clickable(enabled=playable){
+         if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
+        },contentAlignment=Alignment.BottomCenter){
+         CardFace(code,Modifier.fillMaxWidth().fillMaxHeight(),disabled=canAct&&!followsSuit)
+        }
+       }
+      }
      }
     }
    }
