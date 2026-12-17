@@ -49,3 +49,5 @@ jobs:
           retention-days: 14
 
 # Rebuild requested after card UI corrections.
+
+# Trigger a verified build for the straight 13-card hand layout.
