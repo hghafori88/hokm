@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -345,8 +346,8 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
     }
    }
    Column(Modifier.align(Alignment.BottomEnd).padding(end=2.dp,bottom=2.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy((-4).dp)){
-    Text(rank,fontSize=if(rank=="10")12.sp else 15.sp,lineHeight=15.sp,fontWeight=FontWeight.Black,color=ink,modifier=Modifier.offset( rotationZ=180f))
-    Text(symbol,fontSize=12.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,color=ink,modifier=Modifier.offset(rotationZ=180f))
+    Text(rank,fontSize=if(rank=="10")12.sp else 15.sp,lineHeight=15.sp,fontWeight=FontWeight.Black,color=ink,modifier=Modifier.graphicsLayer { rotationZ = 180f })
+    Text(symbol,fontSize=12.sp,lineHeight=12.sp,fontWeight=FontWeight.Bold,color=ink,modifier=Modifier.graphicsLayer { rotationZ = 180f })
    }
    // Fine ornamental corner marks evoke a printed casino deck.
    Text("✦",modifier=Modifier.align(Alignment.TopEnd).padding(2.dp),fontSize=7.sp,color=Color(0xFFB99A60))
