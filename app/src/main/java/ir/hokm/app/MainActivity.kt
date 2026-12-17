@@ -7,6 +7,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -192,10 +194,10 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     val relative=(seat-mySeat+4)%4
     val card=p.optString("card")
     when(relative){
-     0->CardFace(card,Modifier.align(Alignment.Center).offset(y=h*.115f).size(48.dp,70.dp),false)
-     2->CardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(48.dp,70.dp),false)
-     1->CardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(48.dp,70.dp),false)
-     3->CardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(48.dp,70.dp),false)
+     0->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=h*.115f).size(48.dp,70.dp))
+     2->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(y=(-h*.16f)).size(48.dp,70.dp))
+     1->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=(-w*.25f)).size(48.dp,70.dp))
+     3->DroppingCardFace(card,Modifier.align(Alignment.Center).offset(x=w*.25f).size(48.dp,70.dp))
     }
    }
    // Turn and trump indicators
@@ -288,6 +290,14 @@ private fun CardFace(code:String,modifier:Modifier=Modifier,disabled:Boolean=fal
   }
   Text(suitSymbol(suit),modifier=Modifier.align(Alignment.CenterStart).padding(start=1.dp),fontSize=34.sp,lineHeight=37.sp,fontWeight=FontWeight.Bold,color=ink,textAlign=TextAlign.Center)
  }
+}
+
+@Composable
+private fun DroppingCardFace(code:String,modifier:Modifier=Modifier){
+ var entered by remember(code) { mutableStateOf(false) }
+ LaunchedEffect(code) { entered=true }
+ val dropY by animateDpAsState(targetValue=if(entered)0.dp else (-48).dp,animationSpec=tween(350),label="card-drop")
+ CardFace(code,modifier.offset(y=dropY),false)
 }
 
 @Composable
