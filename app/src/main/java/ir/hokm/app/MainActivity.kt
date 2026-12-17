@@ -203,8 +203,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    // Trick piles: each small back represents one won trick.
    // Separate, labeled trick piles: our team at the player's lower-right,
    // opponents at the physical left beside the left opponent.
-   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-12).dp,y=(-h*.26f)),"برد تیم شما",false,4)
-   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=10.dp,y=88.dp),"برد حریف",true,4)
+   TrickPile(mine,Modifier.align(androidx.compose.ui.AbsoluteAlignment.BottomRight).offset(x=(-22).dp,y=(-h*.26f)-10.dp),"برد تیم شما",false,4)
+   TrickPile(theirs,Modifier.align(androidx.compose.ui.AbsoluteAlignment.TopLeft).offset(x=20.dp,y=98.dp),"برد حریف",true,4)
    // All four played cards stay visible in their fixed seats until the host collects the trick.
    for(i in 0 until table.length()){
     val p=table.optJSONObject(i)?:continue
@@ -246,7 +246,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
    }else if(phase=="HAND_FINISHED"){
     Column(Modifier.align(Alignment.Center).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(12.dp),horizontalAlignment=Alignment.CenterHorizontally){
      Text("این دست تمام شد",color=Gold,fontSize=18.sp,fontWeight=FontWeight.Black)
-     Text("حاکم فعلی برای دست بعد باقی می‌ماند",color=Color.White,fontSize=11.sp)
+     Text("حاکم دست بعد: در صورت باخت تیم حاکم، نفر سمت راست حاکم قبلی",color=Color.White,fontSize=11.sp)
     }
    }else if(phase=="FINISHED"){
     Column(Modifier.align(Alignment.Center).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(18.dp),horizontalAlignment=Alignment.CenterHorizontally){
