@@ -263,12 +263,13 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     }
    }
    if(hand.length()>0){
-    // Always keep the complete hand visible; turn state only controls whether cards can be played.
+    // The local seat's hand is rendered in every phase (five cards for trump selection,
+    // then the remaining cards until the hand ends); turn state only controls clickability.
     // Fan the complete hand around the horizontal center: every card remains visible,
     // with the middle cards slightly higher and the outer cards gently rotated.
-    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=10.dp).height(160.dp),contentAlignment=Alignment.BottomCenter){
+    Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(160.dp),contentAlignment=Alignment.BottomCenter){
      val cardWidth=60.dp
-     val availableWidth=(w-80.dp).coerceAtLeast(0.dp)
+     val availableWidth=(w-70.dp).coerceAtLeast(0.dp)
      val step=if(sortedHand.size>1) availableWidth/(sortedHand.size-1) else 0.dp
      val centerIndex=(sortedHand.size-1)/2f
      val leadSuit=table.optJSONObject(0)?.optString("card")?.substringBefore(":")
@@ -279,17 +280,19 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
       val isSelected=selectedCard==code
       val followsSuit=leadSuit==null||!hasLeadSuit||code.substringBefore(":")==leadSuit
       val playable=canAct&&followsSuit
-      val fanRise=-(kotlin.math.abs(distance)*kotlin.math.abs(distance)*0.55f).dp
-      val rotation=distance*2.1f
+      // Upward fan: the center cards rise; the outer cards stay lower.
+      val normalizedDistance=if(centerIndex==0f)0f else (kotlin.math.abs(distance)/centerIndex).coerceIn(0f,1f)
+      val fanRise=(-(1f-normalizedDistance)*24f).dp
+      val rotation=distance*1.35f
       CardFace(code,Modifier
        .align(Alignment.BottomCenter)
        .offset(x=step*(index-centerIndex),y=fanRise+if(isSelected)(-20).dp else 0.dp)
-       .zIndex(-kotlin.math.abs(distance))
+       .zIndex(index.toFloat())
        .graphicsLayer{rotationZ=rotation}
        .width(cardWidth).height(134.dp)
        .clickable(enabled=playable){
         if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-       },disabled=!playable)
+       },disabled=false)
      }
     }
    }
