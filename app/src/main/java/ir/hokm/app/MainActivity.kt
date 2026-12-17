@@ -176,17 +176,16 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
  BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars).background(Brush.verticalGradient(listOf(Color(0xFF174B38),Felt,Color(0xFF06271F))))){
   val w=maxWidth;val h=maxHeight
   // Table frame and match information
-  Box(Modifier.fillMaxSize().padding(7.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))){
-   Column(Modifier.align(Alignment.TopCenter).padding(top=8.dp),horizontalAlignment=Alignment.CenterHorizontally){
-    Text("حُکم  •  دست ${state.optInt("handNumber")}",color=Gold,fontWeight=FontWeight.Bold,fontSize=15.sp)
-    Text("تیم شما  ${scoreForTeam(mySeat,score0,score1)}   ـ   حریف  ${scoreForTeam((mySeat+1)%4,score0,score1)}",color=Color.White,fontSize=12.sp)
+  Box(Modifier.fillMaxSize().padding(top=3.dp,start=5.dp,end=5.dp,bottom=5.dp).border(2.dp,Gold.copy(alpha=.7f),RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))){
+   Column(Modifier.align(Alignment.TopCenter).padding(top=3.dp),horizontalAlignment=Alignment.CenterHorizontally){
+    Text("حُکم • دست ${state.optInt("handNumber")}",color=Gold,fontWeight=FontWeight.Bold,fontSize=13.sp)
    }
-   PlayerBadge("یار شما",2,mySeat,hakim,current,Modifier.align(Alignment.TopCenter).offset(y=42.dp),true)
-   PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(190.dp),false)
-   PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(190.dp),false)
+   PlayerBadge("یار شما",2,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.TopCenter).offset(y=34.dp),true)
+   PlayerBadge("حریف سمت چپ",1,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterStart).offset(x=4.dp).width(62.dp).height(170.dp),false)
+   PlayerBadge("حریف سمت راست",3,mySeat,hakim,current,scoreForTeamNumber((mySeat+1)%4,score0,score1),Modifier.align(Alignment.CenterEnd).offset(x=(-4).dp).width(62.dp).height(170.dp),false)
    // Trick piles: each small back represents one won trick.
-   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(x=(-82).dp,y=(-h*.285f)), "بردهای تیم شما")
-   TrickPile(theirs,Modifier.align(Alignment.CenterEnd).offset(x=(-9).dp), "بردهای حریف", compact=true)
+   TrickPile(mine,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.285f)))
+   TrickPile(theirs,Modifier.align(Alignment.TopCenter).offset(y=h*.145f))
    // Four played cards stay in fixed seats around the centre.
    for(i in 0 until minOf(visibleTableCount, table.length())){
     val p=table.optJSONObject(i)?:continue
@@ -206,7 +205,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
     if(phase=="PLAYING")Text(if(current==mySeat)"نوبت شماست" else "نوبت بازیکن ${relativeSeatName(current,mySeat)}",color=Color.White,fontSize=12.sp)
    }
    // Bottom player information and hand
-   PlayerBadge("شما",0,mySeat,hakim,current,Modifier.align(Alignment.BottomCenter).offset(y=(-h*.196f)),true)
+   PlayerBadge("شما",0,mySeat,hakim,current,scoreForTeamNumber(mySeat,score0,score1),Modifier.align(Alignment.BottomCenter).offset(y=(-h*.196f)),true)
    if(phase=="SELECT_TRUMP"){
     Box(Modifier.align(Alignment.Center).padding(horizontal=65.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xEE102D25)).padding(14.dp)){
      Column(horizontalAlignment=Alignment.CenterHorizontally){
@@ -232,8 +231,8 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
      Button(onClick=onExit){Text("بازگشت به منو")}
     }
    }
-   if(phase=="PLAYING"||phase=="SELECT_TRUMP"){
-    // 13 cards, sorted by suit and rank, all visible in a single non-scroll row.
+   if(hand.length()>0){
+    // Always keep the complete hand visible; turn state only controls whether cards can be played.
     Box(Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(horizontal=5.dp).height(142.dp),contentAlignment=Alignment.BottomStart){
      val cardWidth=60.dp
      val availableWidth=(w-10.dp-cardWidth).coerceAtLeast(0.dp)
@@ -242,7 +241,7 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
       val isSelected=selectedCard==code
       CardFace(code,Modifier.offset(x=step*index,y=if(isSelected)(-18).dp else 0.dp).width(cardWidth).height(134.dp).clickable(enabled=phase=="PLAYING"&&current==mySeat&&visibleTableCount>=table.length()){
        if(selectedCard==code){onPlay(code);selectedCard=null}else selectedCard=code
-      },phase=="PLAYING"&&current!=mySeat)
+      },disabled=false)
      }
     }
    }
@@ -253,15 +252,17 @@ private fun GameTable(state:JSONObject,mySeat:Int,onTrump:(ir.hokm.engine.Suit)-
 }
 
 @Composable
-private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:Int,modifier:Modifier,wide:Boolean){
+private fun PlayerBadge(label:String,relative:Int,mySeat:Int,hakim:Int,current:Int,teamScore:Int,modifier:Modifier,wide:Boolean){
  val active=current==(mySeat+relative)%4
  Row(modifier.clip(RoundedCornerShape(14.dp)).background(if(active)Color(0xE82A6347) else Color(0xD9162822)).border(if(active)2.dp else 1.dp,if(active)Gold else Color.White.copy(alpha=.25f),RoundedCornerShape(14.dp)).padding(horizontal=if(wide)12.dp else 6.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center){
   if(wide)Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
-   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=13.sp,lineHeight=14.sp)
+   Text("$teamScore",color=Gold,fontSize=14.sp,fontWeight=FontWeight.Black,lineHeight=15.sp)
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=12.sp,lineHeight=13.sp)
    Text(label,color=Color.White,fontSize=12.sp,fontWeight=FontWeight.Bold)
    if(active)Text("● نوبت",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }else Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(1.dp)){
-   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=12.sp,lineHeight=13.sp)
+   Text("$teamScore",color=Gold,fontSize=12.sp,fontWeight=FontWeight.Black,lineHeight=13.sp)
+   if(hakim==(mySeat+relative)%4)Text("👑",fontSize=11.sp,lineHeight=12.sp)
    Text(label,color=Color.White,fontSize=10.sp,fontWeight=FontWeight.Bold)
    if(active)Text("●",color=Color(0xFF8CFF9B),fontSize=10.sp)
   }
@@ -309,15 +310,11 @@ private fun CardBack(modifier:Modifier=Modifier){
 }
 
 @Composable
-private fun TrickPile(count:Int,modifier:Modifier,label:String,compact:Boolean=false){
- Column(modifier, horizontalAlignment=Alignment.CenterHorizontally){
-  Text(label,color=Color.White.copy(alpha=.8f),fontSize=9.sp)
-  Row(horizontalArrangement=Arrangement.spacedBy((-12).dp),verticalAlignment=Alignment.CenterVertically){
-   repeat(count.coerceIn(0,7)){i->
-    CardBack(Modifier.size(if(compact)19.dp else 23.dp,if(compact)27.dp else 32.dp).offset(y=(i%2*2).dp))
-   }
+private fun TrickPile(count:Int,modifier:Modifier){
+ Row(modifier, horizontalArrangement=Arrangement.spacedBy((-12).dp),verticalAlignment=Alignment.CenterVertically){
+  repeat(count.coerceIn(0,13)){
+   CardBack(Modifier.size(23.dp,32.dp))
   }
-  Text("$count / 7",color=Gold,fontSize=10.sp,fontWeight=FontWeight.Bold)
  }
 }
 
